@@ -29,7 +29,7 @@ $appName = (string) app_config()['app']['name'];
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= e($pageTitle) ?> &middot; <?= e($appName) ?></title>
-    <link rel="stylesheet" href="<?= e(app_url('assets/css/app.css')) ?>">
+    <link rel="stylesheet" href="<?= e(asset_url('css/app.css')) ?>">
 </head>
 <body class="app-body">
 <a class="skip-link" href="#main-content">Skip to content</a>

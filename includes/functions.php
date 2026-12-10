@@ -28,6 +28,18 @@ function app_url(string $path = ''): string
 }
 
 /**
+ * Build an absolute URL for static assets (CSS, JS) in project root.
+ */
+function asset_url(string $path = ''): string
+{
+    $base = rtrim((string) app_config()['app']['base_url'], '/');
+    // Remove /public suffix to reference project root assets
+    $base = preg_replace('#/public$#', '', $base);
+    
+    return $path === '' ? $base . '/assets/' : $base . '/assets/' . ltrim($path, '/');
+}
+
+/**
  * Redirect to a path relative to public/ and stop execution.
  */
 function redirect(string $path = 'index.php'): never

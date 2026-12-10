@@ -124,14 +124,14 @@ Seeded reservation counters match seeded reservations:
 | 6 SD–WM stock reservation | Complete — order creation, reservation, pending handling, cancellation |
 | 7 Prototype modules | Complete — MM, HCM, EAM, CS, QM, Branch Transfers |
 | 8 Software testing | Complete — 89 test cases, 12 final checks, database consistency verified |
-| 9 Documentation and demo guide | In progress |
+| 9 Documentation and demo guide | Complete — demonstration guide, manual acceptance checklist, implementation summary |
 
 ## Implemented functionality
 
 ### Live (database-backed)
 
 - **Authentication (F-001):** Account creation, login, logout, session regeneration, role-based access control, CSRF protection.
-- **Dashboard (F-002):** Live inventory and order statistics; baseline case-study figures separated with disclaimer.
+- **Dashboard (F-002):** Live inventory and order statistics; baseline case-study figures (780 monthly peak-season orders, 96 pending fulfillment orders) separated with disclaimer.
 - **Navigation (F-003):** Eight module pages with role-based filtering; active state tracking; responsive sidebar.
 - **Inventory Management (FR-005, FR-006):** Create, read, update, archive; search and filters; stock movement audit trail; reserved protection; authorization guards; CSRF protection.
 - **Sales Orders and Stock Reservation (FR-010, FR-011, FR-012):** Order creation with real-time stock verification; atomic reservation; insufficient-stock Pending handling; multi-item orders; cancellation with one-time release; concurrency without overselling.
@@ -155,9 +155,10 @@ Seeded reservation counters match seeded reservations:
 | 6 | TC-601–TC-622 (22) | 22/22 PASS | test_log_phase6.md |
 | 7 | TC-701–TC-717 (17) | 17/17 PASS | test_log_phase7.md |
 | 8 | Readiness & integration | 12/12 PASS | test_log_phase8.md |
-| **Total** | **89** | **89/89 PASS** | All logs |
-
-**Browser acceptance (manual):** 14 scenarios documented in tests/manual_acceptance.md. Status: NOT RUN (pending instructor execution).
+| **Total automated tests** | **89** | **89/89 PASS** | Phase 3–7 logs |
+| **Total readiness checks** | **12** | **12/12 PASS** | Phase 8 log |
+| **Total reported validations** | **101** | 89 + 12 | Complete evidence |
+| **Manual browser acceptance** | **14 scenarios** | **NOT RUN** | tests/manual_acceptance.md |
 
 ## Known limitations
 

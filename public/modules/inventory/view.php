@@ -32,7 +32,7 @@ if ($record === null) {
 
 $available    = inventory_available($record);
 $status       = inventory_status($record);
-$isActive     = $record['is_active'] === 1;
+$isActive     = (int) $record['is_active'] === 1;
 $movements    = inventory_movements($inventoryId);
 $reservations = inventory_reservations($inventoryId);
 $canArchive   = $canWrite && $isActive

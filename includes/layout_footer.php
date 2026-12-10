@@ -18,6 +18,6 @@ declare(strict_types=1);
     </div>
 </div>
 
-<script src="<?= e(app_url('assets/js/app.js')) ?>" defer></script>
+<script src="<?= e(asset_url('js/app.js')) ?>" defer></script>
 </body>
 </html>

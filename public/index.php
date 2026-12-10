@@ -65,7 +65,7 @@ if (is_post()) {
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Sign in &middot; <?= e($appName) ?></title>
-    <link rel="stylesheet" href="<?= e(app_url('assets/css/app.css')) ?>">
+    <link rel="stylesheet" href="<?= e(asset_url('css/app.css')) ?>">
 </head>
 <body class="auth-body">
 <main class="auth-shell">
@@ -128,6 +128,6 @@ if (is_post()) {
     </section>
 </main>
 
-<script src="<?= e(app_url('assets/js/app.js')) ?>" defer></script>
+<script src="<?= e(asset_url('js/app.js')) ?>" defer></script>
 </body>
 </html>

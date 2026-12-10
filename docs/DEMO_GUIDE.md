@@ -56,61 +56,61 @@ This guide walks through the core features of AgriSphere Connect, a partially fu
 
 ### 3. Inventory Management — CRUD and Search (4 minutes)
 
-**Objective:** Demonstrate create, read, update, archive, and search/filter.
+**Objective:** Demonstrate create, read, update, archive, and search/filter. Use `warehouse1` for all CRUD operations.
 
 **Steps:**
-1. Click **Inventory** in sidebar
-2. Observe list: 18 active records, columns show On hand, Reserved, Available, Status
-3. Click **Search** field, enter `Oil`, press Enter → Results filter to show Tractor Oil Filter (1 match)
-4. Click **Reset** to clear search
-5. Click **Category** dropdown, select **Fittings** → Results filter (2 matches)
-6. Click **Reset**
-7. Click **Low stock** filter → 1 record shown (inventory 15: 1 available)
-8. Click **Reset**
-9. Click **View** on any record (e.g., "Hand Tractor 8HP")
+1. Sign out, then sign in with `warehouse1` / `AgriSphere#2026`
+2. Click **Inventory** in sidebar
+3. Observe list: 18 active records, columns show On hand, Reserved, Available, Status
+4. Click **Search** field, enter `Thresher`, press Enter → Results filter to show Rice Thresher Portable (1 match)
+5. Click **Reset** to clear search
+6. Click **Category** dropdown, select any category → Results filter
+7. Click **Reset**
+8. Click **View** on any record (e.g., "Hand Tractor 8HP" at location WH-NORTH)
    - Observe: Product details, SKU, location, on-hand, reserved, available, movement history
-10. Go back, click **Create**
-11. Select:
-    - Product: `Insecticide Respirator`
-    - Location: `BR-BCD (Bacolod Branch)`
-    - On hand: `10`
-12. Click **Create record**
-    - Observe: New record appears in list; movement recorded as "Receive +10"
-13. View the new record; note movement history entry
-14. Edit the record: Change on-hand to `5`
+9. Go back, click **Create**
+10. Select:
+    - Product: `Corn Seed 10 kg` (product 9)
+    - Location: `Kabankalan Branch` (location 2, currently has no product 9 inventory)
+    - On hand: `15`
+11. Click **Create record**
+    - Observe: New record appears in list; movement recorded as "Receive +15"
+12. View the new record; note movement history entry
+13. Edit the record: Change on-hand to `10`
     - Observe: Movement recorded as "Adjustment -5"
-15. Try to archive the record (if on-hand is 0)
-    - If on-hand > 0, reduce to 0 first, then archive
+14. Try to archive the record: First reduce on-hand to `0`, then archive
     - Observe: Archive button appears, click it; record marked inactive but retained
 
-**Evidence of:** FR-005 CRUD, FR-005 search/filters, FR-005 audit trail, reserved protection.
+**Evidence of:** FR-005 CRUD with correct location, FR-005 search/filters, FR-005 audit trail, reserved protection.
 
 ---
 
 ### 4. Sales Order — Successful Reservation (3 minutes)
 
-**Objective:** Show stock verification and reservation creation.
+**Objective:** Show stock verification and reservation creation. Use `sales1` for order creation.
 
 **Steps:**
-1. Click **Sales Orders** in sidebar
-2. Observe: List shows 17 orders (1 Pending, 1 Reserved, 15 Cancelled from testing)
-3. Click **Create sales order**
-4. Select:
-   - Customer: `Bacolod Farmers Cooperative`
-   - Fulfilment location: `WH-CENTRAL (Warehouse Central)`
-5. Add order items:
-   - Item 1: Select `Tractor Oil Filter @ WH-CENTRAL` (40 available), Quantity: 10
-   - Observe: "10 of 40 available will be reserved"
-   - Item 2: Click **Add item line**, select `Tractor Oil Filter @ WH-NORTH` (60 available), Quantity: 15
-   - Observe: "15 of 60 available will be reserved"
-6. Click **Create order**
-7. Observe:
+1. Sign out, sign in with `sales1` / `AgriSphere#2026`
+2. Click **Sales Orders** in sidebar
+3. Observe: List shows 17 orders (1 Pending, 1 Reserved, 15 Cancelled from testing)
+4. Click **Create sales order**
+5. Select:
+   - Customer: `Bacolod Farmers Cooperative` (customer 2)
+   - Fulfilment location: `Central Warehouse South` (location 6, has active inventory)
+6. Add order items (all items must belong to location 6):
+   - Item 1: Select `Complete Fertilizer 50 kg @ WH-SOUTH` (inventory 7, 30 available), Quantity: `10`
+   - Observe: "10 of 30 available will be reserved"
+   - Item 2: Click **Add item line**, select `Corn Seed 10 kg @ WH-SOUTH` (inventory 8, 80 available), Quantity: `15`
+   - Observe: "15 of 80 available will be reserved"
+7. Click **Create order**
+8. Observe:
    - Success message: "Order SO-2026-00XX created and Reserved. 25 unit(s) held."
    - Redirects to order view
    - Status badge shows **Reserved**
    - Two reservation rows with "Active" status
+   - Inventory totals updated
 
-**Evidence of:** FR-010 order creation, FR-011 multi-item reservation, FR-011 real-time availability feedback.
+**Evidence of:** FR-010 order creation with verified location pairs, FR-011 multi-item reservation, FR-011 real-time availability feedback.
 
 ---
 
@@ -121,14 +121,14 @@ This guide walks through the core features of AgriSphere Connect, a partially fu
 **Steps:**
 1. Click **Create sales order**
 2. Select:
-   - Customer: `North Negros Commercial Farm`
-   - Fulfilment location: `WH-CENTRAL`
-3. Add order item:
-   - Product: `Tractor Oil Filter @ WH-CENTRAL`
-   - Quantity: `100` (greater than 40 available)
+   - Customer: `North Negros Commercial Farm` (customer 3)
+   - Fulfilment location: `Central Warehouse South` (location 6)
+3. Add order item (must belong to location 6):
+   - Product: `Sprinkler Set 20 m @ WH-SOUTH` (inventory 7, 30 available)
+   - Quantity: `50` (greater than 30 available)
 4. Click **Create order**
 5. Observe:
-   - Warning message: "Order SO-2026-00YY saved as Pending. No stock was reserved. Shortages: Inventory #2: requested 100, available 40."
+   - Warning message: "Order SO-2026-00YY saved as Pending. No stock was reserved. Shortages: Inventory #7: requested 50, available 30."
    - Status badge shows **Pending**
    - No reservation rows created
 
@@ -160,7 +160,7 @@ This guide walks through the core features of AgriSphere Connect, a partially fu
 
 ### 7. Interactive Prototype Modules (4 minutes)
 
-**Objective:** Demonstrate all six non-persistent prototype interfaces.
+**Objective:** Demonstrate all six non-persistent prototype interfaces. Use `admin` for access to all prototype modules.
 
 **Steps:**
 
@@ -168,59 +168,71 @@ This guide walks through the core features of AgriSphere Connect, a partially fu
 1. Click **Procurement** in sidebar
 2. Observe:
    - 5 fictional purchase requests (PR-2026-001 through PR-2026-005)
-   - Summary counters: 5 total, 2 Pending Review, 2 Approved, 2 with supplier commitment
-   - Status filter dropdown
+   - Summary counters: Total, Pending Review, Approved, with supplier commitment dates
+   - **Status** filter dropdown showing: All statuses, Pending Review, Approved, Cancelled
 3. Click **Status** filter, select **Pending Review**
-4. Observe: Results filter to show only PR-2026-002 and PR-2026-004
-5. Click **Reset**
+4. Click **Apply filters**
+5. Observe: Results filter to show only Pending Review records; page reloads with query string
+6. Click **Reset**
 
 #### 7b. HR and Technician Management (HCM)
 1. Click **Employees & Scheduling** in sidebar
 2. Observe:
    - 5 fictional employees with qualifications (Electrical, Mechanical, etc.)
-   - Leave status: 3 available, 2 on leave
-   - Availability filter
+   - Leave status: Available or On leave dates
+   - **Role** and **Availability** filter dropdowns
 3. Click **Availability** filter, select **On leave**
-4. Observe: Shows only Maria Santos (until 2026-12-15) and Carlos Morales (until 2026-12-20)
-5. Observe: Warning icon on unavailable staff
+4. Click **Apply filters**
+5. Observe: Shows only employees currently on leave
+6. Click **Reset**
 
 #### 7c. Asset Maintenance (EAM)
 1. Click **Asset Maintenance** in sidebar
 2. Observe:
    - 5 company assets (tractors, forklift, service vehicle, etc.)
    - Maintenance dates with urgency status: "Overdue", "Due in N days", "Scheduled"
-   - Summary: 2 overdue, 1 due soon, 2 scheduled
+   - Summary: Overdue, Due soon, Scheduled counts
+   - **Status** filter showing: All assets, Overdue, Due within 7 days, Scheduled
 3. Click **Status** filter, select **Overdue**
-4. Observe: Shows A-002 (Forklift) and A-005 (Diagnostic Equipment) as overdue
+4. Click **Apply filters**
+5. Observe: Shows overdue assets
+6. Click **Reset**
 
 #### 7d. Customer Service (CS)
 1. Click **Customer Service** in sidebar
 2. Observe:
-   - 4 service request tickets with warranty status badges (Valid, Expired, Pending)
+   - 4 service request tickets with warranty badges (Valid, Expired, Pending)
    - Technician assignment column
    - Issue descriptions
+   - **Status** filter
 3. Click **Status** filter, select **In Progress**
-4. Observe: Shows SR-2026-0001 assigned to Juan Dela Cruz
+4. Click **Apply filters**
+5. Observe: Results update with GET parameter; page reloads
 
 #### 7e. Quality Management (QM)
 1. Click **Quality Inspection** in sidebar
 2. Observe:
    - 4 incoming product batches with Pass/Hold status
-   - Expiration dates with "Expiring soon" indicator for dates within 30 days
+   - Expiration dates with "Expiring soon" indicator
    - Batch details and findings
+   - **Status** filter showing: All batches, Passed, On hold
 3. Click **Status** filter, select **On hold**
-4. Observe: Shows QI-2026-003 with note "3 units with damaged packaging"
+4. Click **Apply filters**
+5. Observe: Shows held batches only
 
 #### 7f. Branch Transfer Monitoring
 1. Click **Branch Transfers** (under Inventory in sidebar)
 2. Observe:
    - 4 interbranch stock transfers
-   - Source and destination locations
-   - Confirmation status: 2 Pending, 2 Confirmed
+   - Source/destination location codes
+   - Confirmation status: Pending Confirmation or Confirmed
+   - Summary counters
+   - **Status** filter
 3. Click **Status** filter, select **Pending Confirmation**
-4. Observe: Shows XFR-2026-001 and XFR-2026-003
+4. Click **Apply filters**
+5. Observe: Results update; filters are GET-based with page reload
 
-**Evidence of:** F-004a–f prototype interfaces, F-003 role-based access, F-004 labelling and workflow.
+**Evidence of:** F-004a–f prototype interfaces, F-003 role-based access, F-004 labelling and workflow. All filters use GET parameters and page reloads; not AJAX.
 
 ---
 

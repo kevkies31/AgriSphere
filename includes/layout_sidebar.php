@@ -38,12 +38,12 @@ $appName     = (string) app_config()['app']['name'];
 
             $target        = $publicRoot . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $item['url']);
             $pageExists    = is_file($target);
-            $isActive      = ($activeKey === $item['key']);
+            $isNavActive   = ($activeKey === $item['key']);
             $isPrototype   = ($item['status'] === 'prototype');
             $isPlanned     = (!$pageExists || $item['status'] === 'planned');
 
             $classes = ['nav-item'];
-            if ($isActive) {
+            if ($isNavActive) {
                 $classes[] = 'is-active';
             }
             if ($isPlanned) {
@@ -61,7 +61,7 @@ $appName     = (string) app_config()['app']['name'];
             <?php else: ?>
                 <a class="<?= e(implode(' ', $classes)) ?>"
                    href="<?= e(app_url($item['url'])) ?>"
-                   <?= $isActive ? 'aria-current="page"' : '' ?>>
+                   <?= $isNavActive ? 'aria-current="page"' : '' ?>>
                     <span class="nav-text"><?= e($item['label']) ?></span>
                     <?php if ($isPrototype): ?>
                         <span class="nav-tag nav-tag-prototype">Prototype</span>
