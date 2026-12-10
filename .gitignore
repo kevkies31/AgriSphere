@@ -1,0 +1,5 @@
+# Local and private files. Not a Git repository yet; this file is a
+# safeguard for when version control is authorized.
+config/config.local.php
+tests/evidence/
+*.log

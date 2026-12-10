@@ -1,0 +1,22 @@
+# =====================================================================
+# AgriSphere Connect - root HTTP access rules (Apache 2.4)
+# Applies to the whole project directory under htdocs.
+# =====================================================================
+
+# Never show a directory listing.
+Options -Indexes
+
+# Block documentation, database scripts, logs and archive copies.
+<IfModule mod_authz_core.c>
+    <FilesMatch "\.(sql|md|log|ini|env|bak|docx|doc|pdf|xlsx|pptx|zip)$">
+        Require all denied
+    </FilesMatch>
+</IfModule>
+
+# Fallback for legacy Apache authorization modules.
+<IfModule !mod_authz_core.c>
+    <FilesMatch "\.(sql|md|log|ini|env|bak|docx|doc|pdf|xlsx|pptx|zip)$">
+        Order allow,deny
+        Deny from all
+    </FilesMatch>
+</IfModule>
