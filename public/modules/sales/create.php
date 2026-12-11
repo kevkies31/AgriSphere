@@ -347,7 +347,7 @@ if (is_post()) {
 
 $renderRows = $inputRows;
 
-while (count($renderRows) < 3) {
+while (count($renderRows) < 1) {
     $renderRows[] = ['inventory_id' => '', 'quantity' => ''];
 }
 
@@ -430,38 +430,47 @@ require __DIR__ . '/../../../includes/layout_header.php';
 
             <div class="order-items" data-order-items>
                 <?php foreach ($renderRows as $rowIndex => $row): ?>
-                    <div class="order-item-row" data-item-row>
-                        <div class="field">
-                            <label>Inventory item</label>
-                            <select data-item-inventory>
-                                <option value="">Select inventory</option>
-                                <?php foreach ($inventoryRows as $inventoryRow): ?>
-                                    <option value="<?= e((string) $inventoryRow['id']) ?>"
-                                            data-location="<?= e((string) $inventoryRow['location_id']) ?>"
-                                            data-available="<?= e((string) $inventoryById[(int) $inventoryRow['id']]['available']) ?>"
-                                        <?= (string) $row['inventory_id'] === (string) $inventoryRow['id'] ? 'selected' : '' ?>>
-                                        <?= e($inventoryRow['sku'] . ' - ' . $inventoryRow['product_name']
-                                            . ' @ ' . $inventoryRow['location_code']
-                                            . ' (available ' . $inventoryById[(int) $inventoryRow['id']]['available'] . ')') ?>
-                                    </option>
-                                <?php endforeach; ?>
-                            </select>
+                    <div class="order-item-container" data-item-container data-item-row>
+                        <div class="order-item-row">
+                            <div class="order-item-col-product">
+                                <label class="order-item-label">Inventory item</label>
+                                <select data-item-inventory class="order-item-select" name="inventory_id[]">
+                                    <option value="">Select inventory</option>
+                                    <?php foreach ($inventoryRows as $inventoryRow): ?>
+                                        <option value="<?= e((string) $inventoryRow['id']) ?>"
+                                                data-location="<?= e((string) $inventoryRow['location_id']) ?>"
+                                                data-available="<?= e((string) $inventoryById[(int) $inventoryRow['id']]['available']) ?>"
+                                            <?= (string) $row['inventory_id'] === (string) $inventoryRow['id'] ? 'selected' : '' ?>>
+                                            <?= e($inventoryRow['sku'] . ' - ' . $inventoryRow['product_name']) ?>
+                                        </option>
+                                    <?php endforeach; ?>
+                                </select>
+                            </div>
+
+                            <div class="order-item-col-available">
+                                <label class="order-item-label">Available</label>
+                                <span class="order-item-available-value" data-item-available>—</span>
+                            </div>
+
+                            <div class="order-item-col-qty">
+                                <label class="order-item-label">Quantity</label>
+                                <input type="number" min="1" max="<?= e((string) $maxQuantity) ?>" step="1"
+                                       inputmode="numeric" value="<?= e($row['quantity']) ?>"
+                                       data-item-quantity class="order-item-qty-input"
+                                       name="quantity[]"
+                                       placeholder="0">
+                            </div>
+
+                            <div class="order-item-col-action">
+                                <button type="button" class="btn btn-secondary btn-sm" data-remove-item title="Remove this item">Remove</button>
+                            </div>
                         </div>
 
-                        <div class="field qty-field">
-                            <label>Quantity</label>
-                            <input type="number" min="1" max="<?= e((string) $maxQuantity) ?>" step="1"
-                                   inputmode="numeric" value="<?= e($row['quantity']) ?>"
-                                   data-item-quantity>
-                        </div>
-
-                        <div class="order-item-feedback">
-                            <span class="text-small text-muted" data-item-feedback>
+                        <div class="order-item-feedback-container">
+                            <span class="text-small text-muted order-item-feedback" data-item-feedback>
                                 Select a product to see available stock.
                             </span>
                         </div>
-
-                        <button type="button" class="btn btn-secondary btn-sm" data-remove-item>Remove</button>
                     </div>
                 <?php endforeach; ?>
             </div>

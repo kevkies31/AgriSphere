@@ -443,6 +443,7 @@
             var select = row.querySelector('[data-item-inventory]');
             var quantity = row.querySelector('[data-item-quantity]');
             var feedback = row.querySelector('[data-item-feedback]');
+            var availableDisplay = row.querySelector('[data-item-available]');
 
             if (!select || !quantity || !feedback) {
                 return;
@@ -454,15 +455,24 @@
                 : 0;
             var raw = quantity.value.trim();
 
+            // Update available stock display if present
+            if (availableDisplay) {
+                if (select.value) {
+                    availableDisplay.textContent = String(available);
+                } else {
+                    availableDisplay.textContent = '—';
+                }
+            }
+
             if (!select.value) {
                 feedback.textContent = 'Select a product to see available stock.';
-                feedback.className = 'text-small text-muted';
+                feedback.className = 'text-small text-muted order-item-feedback';
                 return;
             }
 
             if (raw === '' || !/^\d+$/.test(raw) || parseInt(raw, 10) < 1) {
                 feedback.textContent = 'Quantity must be a whole number greater than zero.';
-                feedback.className = 'text-small text-danger';
+                feedback.className = 'text-small text-danger order-item-feedback';
                 return;
             }
 
@@ -470,12 +480,12 @@
 
             if (requested > available) {
                 feedback.textContent = 'Only ' + available + ' available. The order will be saved as Pending without a reservation.';
-                feedback.className = 'text-small text-warning';
+                feedback.className = 'text-small text-warning order-item-feedback';
                 return;
             }
 
             feedback.textContent = requested + ' of ' + available + ' available will be reserved.';
-            feedback.className = 'text-small';
+            feedback.className = 'text-small order-item-feedback';
         }
 
         function updateAll() {

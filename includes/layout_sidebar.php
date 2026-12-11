@@ -10,6 +10,7 @@
 
 declare(strict_types=1);
 
+$currentUser = $currentUser ?? null;
 $navigation  = require __DIR__ . '/../config/navigation.php';
 $publicRoot  = dirname(__DIR__) . DIRECTORY_SEPARATOR . 'public';
 $currentRole = is_array($currentUser) ? ($currentUser['role_name'] ?? null) : null;
@@ -38,7 +39,7 @@ $appName     = (string) app_config()['app']['name'];
 
             $target        = $publicRoot . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $item['url']);
             $pageExists    = is_file($target);
-            $isNavActive   = ($activeKey === $item['key']);
+            $isNavActive   = (($activeKey ?? null) === $item['key']);
             $isPrototype   = ($item['status'] === 'prototype');
             $isPlanned     = (!$pageExists || $item['status'] === 'planned');
 
@@ -86,6 +87,6 @@ $appName     = (string) app_config()['app']['name'];
 
     <div class="sidebar-footer">
         <p class="sidebar-note">Academic demonstration system</p>
-        <p class="sidebar-version"><?= e($appName) ?> &middot; Phase 6</p>
+        <p class="sidebar-version"><?= e($appName) ?></p>
     </div>
 </aside>
