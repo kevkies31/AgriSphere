@@ -153,24 +153,25 @@ $pageStatus   = '';
 require __DIR__ . '/../../../includes/layout_header.php';
 ?>
 
-<div class="actions page-actions">
-    <a class="btn btn-secondary btn-sm" href="<?= e(app_url('modules/inventory/index.php')) ?>">
+<div class="d-flex gap-2 mb-4">
+    <a class="btn btn-outline-secondary btn-sm" href="<?= e(app_url('modules/inventory/index.php')) ?>">
         Back to inventory
     </a>
 </div>
 
-<section class="card form-card">
-    <div class="card-header">
-        <h2>New stock record</h2>
-        <span class="badge badge-neutral">Warehouse only</span>
+<section class="card" style="max-width: 640px;">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h2 class="mb-0">New stock record</h2>
+        <span class="badge bg-secondary">Warehouse only</span>
     </div>
 
     <div class="card-body">
         <?php if ($errors !== []): ?>
-            <div class="notice notice-error" role="alert">
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
                 <?php foreach ($errors as $error): ?>
-                    <p><?= e($error) ?></p>
+                    <p class="mb-2"><?= e($error) ?></p>
                 <?php endforeach; ?>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
             </div>
         <?php endif; ?>
 
@@ -179,9 +180,9 @@ require __DIR__ . '/../../../includes/layout_header.php';
               data-existing-pairs="<?= e(json_encode($pairData)) ?>">
             <?= csrf_field() ?>
 
-            <div class="field">
-                <label for="product_id">Product</label>
-                <select id="product_id" name="product_id" required>
+            <div class="mb-3">
+                <label for="product_id" class="form-label">Product</label>
+                <select id="product_id" name="product_id" class="form-select" required>
                     <option value="">Select a product</option>
                     <?php foreach ($products as $product): ?>
                         <option value="<?= e((string) $product['id']) ?>"
@@ -192,9 +193,9 @@ require __DIR__ . '/../../../includes/layout_header.php';
                 </select>
             </div>
 
-            <div class="field">
-                <label for="location_id">Location</label>
-                <select id="location_id" name="location_id" required>
+            <div class="mb-3">
+                <label for="location_id" class="form-label">Location</label>
+                <select id="location_id" name="location_id" class="form-select" required>
                     <option value="">Select a location</option>
                     <?php foreach ($locations as $location): ?>
                         <option value="<?= e((string) $location['id']) ?>"
@@ -205,18 +206,18 @@ require __DIR__ . '/../../../includes/layout_header.php';
                 </select>
             </div>
 
-            <div class="field">
-                <label for="on_hand">Opening on-hand quantity</label>
-                <input type="number" id="on_hand" name="on_hand" min="0" max="<?= e((string) $maxQuantity) ?>"
+            <div class="mb-3">
+                <label for="on_hand" class="form-label">Opening on-hand quantity</label>
+                <input type="number" id="on_hand" name="on_hand" class="form-control" min="0" max="<?= e((string) $maxQuantity) ?>"
                        step="1" value="<?= e($input['on_hand']) ?>" required inputmode="numeric">
-                <span class="text-small text-muted">
+                <small class="text-muted d-block mt-2">
                     Whole units only. Zero is allowed; reserved stock starts at 0 and is maintained by sales orders.
-                </span>
+                </small>
             </div>
 
-            <div class="notice notice-info is-hidden" data-pair-feedback role="status"></div>
+            <div class="alert alert-info d-none" data-pair-feedback role="status"></div>
 
-            <div class="actions">
+            <div class="d-flex gap-2">
                 <button type="submit" class="btn btn-primary" data-create-submit>Create record</button>
                 <a class="btn btn-secondary" href="<?= e(app_url('modules/inventory/index.php')) ?>">Cancel</a>
             </div>

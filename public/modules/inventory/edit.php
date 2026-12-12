@@ -132,36 +132,37 @@ $pageStatus   = '';
 require __DIR__ . '/../../../includes/layout_header.php';
 ?>
 
-<div class="actions page-actions">
-    <a class="btn btn-secondary btn-sm" href="<?= e(app_url('modules/inventory/view.php?id=' . $inventoryId)) ?>">
+<div class="d-flex gap-2 mb-4">
+    <a class="btn btn-outline-secondary btn-sm" href="<?= e(app_url('modules/inventory/view.php?id=' . $inventoryId)) ?>">
         Back to record
     </a>
 </div>
 
-<section class="card form-card">
-    <div class="card-header">
-        <h2>Update quantity</h2>
+<section class="card" style="max-width: 640px;">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h2 class="mb-0">Update quantity</h2>
         <span class="badge <?= e($status['class']) ?>"><?= e($status['label']) ?></span>
     </div>
 
     <div class="card-body">
         <?php if ($errors !== []): ?>
-            <div class="notice notice-error" role="alert">
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
                 <?php foreach ($errors as $error): ?>
-                    <p><?= e($error) ?></p>
+                    <p class="mb-2"><?= e($error) ?></p>
                 <?php endforeach; ?>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
             </div>
         <?php endif; ?>
 
-        <dl class="definition-list">
-            <dt>Product</dt>
-            <dd><?= e($record['product_name']) ?> <span class="text-muted">(<?= e($record['sku']) ?>)</span></dd>
-            <dt>Category</dt>
-            <dd><?= e($record['category_name']) ?></dd>
-            <dt>Location</dt>
-            <dd><?= e($record['location_code'] . ' - ' . $record['location_name']) ?></dd>
-            <dt>Reserved (read only)</dt>
-            <dd><?= e((string) $record['reserved']) ?> unit(s)</dd>
+        <dl class="row g-0 mb-4">
+            <dt class="col-md-4">Product</dt>
+            <dd class="col-md-8"><?= e($record['product_name']) ?> <span class="text-muted">(<?= e($record['sku']) ?>)</span></dd>
+            <dt class="col-md-4">Category</dt>
+            <dd class="col-md-8"><?= e($record['category_name']) ?></dd>
+            <dt class="col-md-4">Location</dt>
+            <dd class="col-md-8"><?= e($record['location_code'] . ' - ' . $record['location_name']) ?></dd>
+            <dt class="col-md-4">Reserved (read only)</dt>
+            <dd class="col-md-8"><?= e((string) $record['reserved']) ?> unit(s)</dd>
         </dl>
 
         <form method="post" action="<?= e(app_url('modules/inventory/edit.php?id=' . $inventoryId)) ?>"
@@ -169,24 +170,24 @@ require __DIR__ . '/../../../includes/layout_header.php';
             <?= csrf_field() ?>
             <input type="hidden" name="id" value="<?= e((string) $inventoryId) ?>">
 
-            <div class="field">
-                <label for="on_hand">On-hand quantity</label>
-                <input type="number" id="on_hand" name="on_hand" min="0" max="<?= e((string) $maxQuantity) ?>"
+            <div class="mb-3">
+                <label for="on_hand" class="form-label">On-hand quantity</label>
+                <input type="number" id="on_hand" name="on_hand" class="form-control" min="0" max="<?= e((string) $maxQuantity) ?>"
                        step="1" value="<?= e($inputOnHand) ?>" required inputmode="numeric"
                        data-onhand-input data-reserved="<?= e((string) $record['reserved']) ?>">
-                <span class="text-small text-muted">
+                <small class="text-muted d-block mt-2">
                     Must stay at or above the reserved quantity. Reserved and available quantities cannot be edited directly.
-                </span>
+                </small>
             </div>
 
-            <p class="stock-preview">
-                Available after save:
+            <div class="p-3 bg-light rounded mb-3">
+                <small class="text-muted">Available after save: </small>
                 <strong data-available-preview><?= e((string) $available) ?></strong>
-            </p>
+            </div>
 
-            <div class="notice notice-info is-hidden" data-stock-feedback role="status"></div>
+            <div class="alert alert-info d-none" data-stock-feedback role="status"></div>
 
-            <div class="actions">
+            <div class="d-flex gap-2">
                 <button type="submit" class="btn btn-primary" data-stock-submit>Save quantity</button>
                 <a class="btn btn-secondary" href="<?= e(app_url('modules/inventory/view.php?id=' . $inventoryId)) ?>">Cancel</a>
             </div>

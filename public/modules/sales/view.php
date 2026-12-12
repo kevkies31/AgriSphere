@@ -52,79 +52,126 @@ $pageStatus   = '';
 require __DIR__ . '/../../../includes/layout_header.php';
 ?>
 
-<div class="actions page-actions">
-    <a class="btn btn-secondary btn-sm" href="<?= e(app_url('modules/sales/index.php')) ?>">Back to orders</a>
+<div class="d-flex gap-2 mb-4">
+    <a class="btn btn-outline-secondary btn-sm" href="<?= e(app_url('modules/sales/index.php')) ?>">Back to orders</a>
 
     <?php if ($canWrite && $order['status'] !== 'Cancelled'): ?>
-        <form method="post" class="inline-form"
-              action="<?= e(app_url('modules/sales/cancel.php')) ?>"
-              data-confirm="Cancel <?= e($order['order_no']) ?>? <?= $order['status'] === 'Reserved' ? 'Active reservations will be released.' : 'No stock is reserved for this order.' ?>">
-            <?= csrf_field() ?>
-            <input type="hidden" name="id" value="<?= e((string) $orderId) ?>">
-            <button type="submit" class="btn btn-danger btn-sm">Cancel order</button>
-        </form>
+        <button type="button" class="btn btn-danger btn-sm" data-bs-toggle="modal" data-bs-target="#cancelOrderModal">
+            Cancel order
+        </button>
     <?php endif; ?>
 </div>
 
+<!-- Cancel Order Modal -->
+<?php if ($canWrite && $order['status'] !== 'Cancelled'): ?>
+<div class="modal fade" id="cancelOrderModal" tabindex="-1" aria-labelledby="cancelOrderLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="cancelOrderLabel">Cancel order <?= e($order['order_no']) ?>?</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-2">
+                    You are about to cancel <strong><?= e($order['order_no']) ?></strong>.
+                </p>
+                <?php if ($order['status'] === 'Reserved'): ?>
+                    <div class="alert alert-info mb-0">
+                        <strong>Active reservations will be released.</strong> This will return reserved stock to available inventory.
+                    </div>
+                <?php else: ?>
+                    <div class="alert alert-info mb-0">
+                        No stock is reserved for this order. Cancellation leaves inventory unchanged.
+                    </div>
+                <?php endif; ?>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Keep order</button>
+                <form method="post" class="d-inline"
+                      action="<?= e(app_url('modules/sales/cancel.php')) ?>">
+                    <?= csrf_field() ?>
+                    <input type="hidden" name="id" value="<?= e((string) $orderId) ?>">
+                    <button type="submit" class="btn btn-danger">Cancel order</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+<?php endif; ?>
+
 <?php if ($order['status'] === 'Pending'): ?>
-    <div class="notice notice-warning" role="status">
+    <div class="alert alert-warning" role="status">
         <strong>Pending order.</strong>
         Stock was insufficient when the order was created, so no quantity is reserved.
         Current availability is shown below; cancellation leaves stock unchanged.
     </div>
 <?php elseif ($order['status'] === 'Cancelled'): ?>
-    <div class="notice notice-info" role="status">
+    <div class="alert alert-info" role="status">
         <strong>Cancelled order.</strong>
         Any active reservations were released and returned to available stock.
     </div>
 <?php endif; ?>
 
-<section class="card">
-    <div class="card-header">
-        <h2>Order details</h2>
+<section class="card mt-4">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h2 class="mb-0">Order details</h2>
         <?= sales_status_badge((string) $order['status']) ?>
     </div>
     <div class="card-body">
-        <dl class="definition-list">
-            <dt>Order number</dt>
-            <dd><?= e($order['order_no']) ?></dd>
-            <dt>Customer</dt>
-            <dd><?= e($order['customer_name'] . ' (' . $order['customer_type'] . ')') ?></dd>
-            <dt>Fulfilment location</dt>
-            <dd><?= e($order['location_code'] . ' - ' . $order['location_name'] . ' (' . $order['location_type'] . ')') ?></dd>
-            <dt>Created</dt>
-            <dd><?= e(substr((string) $order['created_at'], 0, 16)) ?> by <?= e($order['created_by_name']) ?></dd>
-            <dt>Notes</dt>
-            <dd><?= $order['notes'] !== '' ? e($order['notes']) : '<span class="text-muted">No notes.</span>' ?></dd>
+        <dl class="row g-0">
+            <dt class="col-md-3">Order number</dt>
+            <dd class="col-md-9"><?= e($order['order_no']) ?></dd>
+            <dt class="col-md-3">Customer</dt>
+            <dd class="col-md-9"><?= e($order['customer_name'] . ' (' . $order['customer_type'] . ')') ?></dd>
+            <dt class="col-md-3">Fulfilment location</dt>
+            <dd class="col-md-9"><?= e($order['location_code'] . ' - ' . $order['location_name'] . ' (' . $order['location_type'] . ')') ?></dd>
+            <dt class="col-md-3">Created</dt>
+            <dd class="col-md-9"><?= e(substr((string) $order['created_at'], 0, 16)) ?> by <?= e($order['created_by_name']) ?></dd>
+            <dt class="col-md-3">Notes</dt>
+            <dd class="col-md-9"><?= $order['notes'] !== '' ? e($order['notes']) : '<span class="text-muted">No notes.</span>' ?></dd>
         </dl>
     </div>
 </section>
 
-<div class="summary-grid">
-    <div class="summary-item">
-        <span class="summary-label">Item lines</span>
-        <span class="summary-value"><?= e((string) count($items)) ?></span>
-        <span class="summary-note">Distinct inventory records</span>
+<div class="row mt-4 mb-4">
+    <div class="col-md-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <div class="text-muted small">Item lines</div>
+                <div class="kpi-value"><?= e((string) count($items)) ?></div>
+                <div class="text-muted small">Distinct inventory records</div>
+            </div>
+        </div>
     </div>
-    <div class="summary-item">
-        <span class="summary-label">Units requested</span>
-        <span class="summary-value"><?= e((string) $totalUnits) ?></span>
-        <span class="summary-note">Order quantity</span>
+    <div class="col-md-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <div class="text-muted small">Units requested</div>
+                <div class="kpi-value"><?= e((string) $totalUnits) ?></div>
+                <div class="text-muted small">Order quantity</div>
+            </div>
+        </div>
     </div>
-    <div class="summary-item">
-        <span class="summary-label">Units reserved</span>
-        <span class="summary-value"><?= e((string) $reservedUnits) ?></span>
-        <span class="summary-note">Active reservations</span>
+    <div class="col-md-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <div class="text-muted small">Units reserved</div>
+                <div class="kpi-value"><?= e((string) $reservedUnits) ?></div>
+                <div class="text-muted small">Active reservations</div>
+            </div>
+        </div>
     </div>
 </div>
 
-<section class="card">
+<section class="card mt-4">
     <div class="card-header">
-        <h2>Order items</h2>
-        <span class="text-small text-muted">Availability is read now, after any reservations</span>
+        <div class="d-flex justify-content-between align-items-center">
+            <h2 class="mb-0">Order items</h2>
+            <span class="text-muted small">Availability is read now, after any reservations</span>
+        </div>
     </div>
-    <div class="table-wrap">
-        <table class="data-table">
+    <div class="table-responsive">
+        <table class="table table-striped table-hover align-middle">
             <thead>
                 <tr>
                     <th>Product</th>
@@ -140,7 +187,7 @@ require __DIR__ . '/../../../includes/layout_header.php';
                 <tr>
                     <td>
                         <strong><?= e($item['product_name']) ?></strong>
-                        <span class="text-small text-muted block"><?= e($item['sku']) ?></span>
+                        <div class="small text-muted"><?= e($item['sku']) ?></div>
                     </td>
                     <td class="num"><?= e((string) $item['quantity']) ?></td>
                     <td class="num"><?= e((string) $item['on_hand']) ?></td>
@@ -148,12 +195,12 @@ require __DIR__ . '/../../../includes/layout_header.php';
                     <td class="num"><?= e((string) $item['available']) ?></td>
                     <td>
                         <?php if ($item['reservation_status'] === null): ?>
-                            <span class="badge badge-pending">None</span>
+                            <span class="badge bg-secondary">None</span>
                         <?php else: ?>
-                            <span class="badge <?= $item['reservation_status'] === 'Active' ? 'badge-active' : 'badge-neutral' ?>">
+                            <span class="badge <?= $item['reservation_status'] === 'Active' ? 'bg-success' : 'bg-secondary' ?>">
                                 <?= e($item['reservation_status']) ?>
                             </span>
-                            <span class="text-small text-muted block"><?= e((string) $item['reserved_quantity']) ?> unit(s)</span>
+                            <div class="small text-muted"><?= e((string) $item['reserved_quantity']) ?> unit(s)</div>
                         <?php endif; ?>
                     </td>
                 </tr>
@@ -163,13 +210,15 @@ require __DIR__ . '/../../../includes/layout_header.php';
     </div>
 </section>
 
-<section class="card">
+<section class="card mt-4">
     <div class="card-header">
-        <h2>Stock movements</h2>
-        <span class="text-small text-muted">Reservation and release records for this order</span>
+        <div class="d-flex justify-content-between align-items-center">
+            <h2 class="mb-0">Stock movements</h2>
+            <span class="text-muted small">Reservation and release records for this order</span>
+        </div>
     </div>
-    <div class="table-wrap">
-        <table class="data-table">
+    <div class="table-responsive">
+        <table class="table table-striped table-hover align-middle">
             <thead>
                 <tr>
                     <th>Date</th>
@@ -183,11 +232,11 @@ require __DIR__ . '/../../../includes/layout_header.php';
             </thead>
             <tbody>
             <?php if ($movements === []): ?>
-                <tr><td colspan="7" class="empty-state">No stock movements recorded for this order.</td></tr>
+                <tr><td colspan="7" class="text-center text-muted py-4">No stock movements recorded for this order.</td></tr>
             <?php endif; ?>
             <?php foreach ($movements as $movement): ?>
                 <tr>
-                    <td class="text-small"><?= e(substr((string) $movement['created_at'], 0, 16)) ?></td>
+                    <td class="small"><?= e(substr((string) $movement['created_at'], 0, 16)) ?></td>
                     <td><?= e($movement['movement_type']) ?></td>
                     <td><?= e($movement['sku']) ?></td>
                     <td class="num"><?= e((string) $movement['qty_change']) ?></td>

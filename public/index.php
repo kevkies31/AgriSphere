@@ -65,69 +65,79 @@ if (is_post()) {
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Sign in &middot; <?= e($appName) ?></title>
+    <link rel="stylesheet" href="<?= e(asset_url('vendor/bootstrap/bootstrap.min.css')) ?>">
     <link rel="stylesheet" href="<?= e(asset_url('css/app.css')) ?>">
 </head>
-<body class="auth-body">
-<main class="auth-shell">
-    <section class="auth-brand">
-        <span class="brand-mark brand-mark-lg">AC</span>
-        <h1>AgriSphere Connect</h1>
-        <p class="auth-tagline">
-            Integrated Agricultural Supply, Inventory, and Equipment Service
-            Management System
+<body class="app-auth-page d-flex align-items-center justify-content-center">
+<main class="container" style="max-width: 450px;">
+    <div class="text-center mb-4">
+        <div class="mb-3 d-flex justify-content-center">
+            <span class="app-brand-mark d-flex align-items-center justify-content-center" style="width: 60px; height: 60px; border-radius: 10px; font-size: 1.5rem; background-color: #174D35;">AC</span>
+        </div>
+        <h1 class="mb-2" style="font-size: 2rem; font-weight: bold;">AgriSphere Connect</h1>
+        <p class="text-muted mb-1">
+            Integrated Agricultural Supply, Inventory, and Equipment Service Management System
         </p>
-        <p class="auth-note">
+        <p class="text-muted small">
             Academic prototype. Accounts are created by an administrator.
             All records in this system are fictional.
         </p>
-    </section>
+    </div>
 
-    <section class="auth-card" aria-labelledby="signin-heading">
-        <h2 id="signin-heading">Sign in</h2>
-        <p class="text-small text-muted">Use the account issued by your administrator.</p>
+    <div class="card shadow">
+        <div class="card-body p-4">
+            <h2 id="signin-heading" class="card-title mb-2">Sign in</h2>
+            <p class="text-muted mb-3 small">Use the account issued by your administrator.</p>
 
-        <?php if ($loggedOut): ?>
-            <div class="notice notice-success" role="status">You have been signed out.</div>
-        <?php endif; ?>
+            <?php if ($loggedOut): ?>
+                <div class="alert alert-success alert-dismissible fade show" role="status">
+                    You have been signed out.
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            <?php endif; ?>
 
-        <?php foreach (take_flashes() as $flashMessage): ?>
-            <div class="notice notice-<?= e($flashMessage['type']) ?>" role="alert">
-                <?= e($flashMessage['message']) ?>
-            </div>
-        <?php endforeach; ?>
+            <?php foreach (take_flashes() as $flashMessage): ?>
+                <div class="alert alert-<?= e($flashMessage['type'] === 'error' ? 'danger' : $flashMessage['type']) ?> alert-dismissible fade show" role="alert">
+                    <?= e($flashMessage['message']) ?>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            <?php endforeach; ?>
 
-        <?php if ($errors !== []): ?>
-            <div class="notice notice-error" role="alert">
-                <?php foreach ($errors as $error): ?>
-                    <p><?= e($error) ?></p>
-                <?php endforeach; ?>
-            </div>
-        <?php endif; ?>
+            <?php if ($errors !== []): ?>
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <?php foreach ($errors as $error): ?>
+                        <p class="mb-1"><?= e($error) ?></p>
+                    <?php endforeach; ?>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            <?php endif; ?>
 
-        <form method="post" action="<?= e(app_url('index.php')) ?>" data-validate>
-            <?= csrf_field() ?>
+            <form method="post" action="<?= e(app_url('index.php')) ?>">
+                <?= csrf_field() ?>
 
-            <div class="field">
-                <label for="username">Username</label>
-                <input type="text" id="username" name="username" value="<?= e($username) ?>"
-                       autocomplete="username" required maxlength="50" autofocus>
-            </div>
+                <div class="mb-3">
+                    <label for="username" class="form-label">Username</label>
+                    <input type="text" class="form-control" id="username" name="username" value="<?= e($username) ?>"
+                           autocomplete="username" required maxlength="50" autofocus>
+                </div>
 
-            <div class="field">
-                <label for="password">Password</label>
-                <input type="password" id="password" name="password"
-                       autocomplete="current-password" required>
-            </div>
+                <div class="mb-3">
+                    <label for="password" class="form-label">Password</label>
+                    <input type="password" class="form-control" id="password" name="password"
+                           autocomplete="current-password" required>
+                </div>
 
-            <button type="submit" class="btn btn-primary btn-block">Sign in</button>
-        </form>
+                <button type="submit" class="btn btn-primary w-100">Sign in</button>
+            </form>
 
-        <p class="text-small text-muted auth-footnote">
-            No public registration. Contact the system administrator for an account.
-        </p>
-    </section>
+            <p class="text-muted small text-center mt-3 mb-0">
+                No public registration. Contact the system administrator for an account.
+            </p>
+        </div>
+    </div>
 </main>
 
+<script src="<?= e(asset_url('vendor/bootstrap/bootstrap.bundle.min.js')) ?>" defer></script>
 <script src="<?= e(asset_url('js/app.js')) ?>" defer></script>
 </body>
 </html>

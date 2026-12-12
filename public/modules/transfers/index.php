@@ -44,58 +44,74 @@ $pageStatus = 'prototype';
 require __DIR__ . '/../../../includes/layout_header.php';
 ?>
 
-<div class="section-heading">
-    <h2>Transfer monitoring</h2>
-    <span class="badge badge-prototype">Interactive Prototype</span>
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">Transfer monitoring</h2>
+    <span class="badge bg-warning text-dark">Interactive Prototype</span>
 </div>
-<p class="section-note">
+<p class="text-muted small">
     This interface tracks stock transfers between warehouse and branch locations so warehouse personnel
     can confirm transfers and monitor inter-location movements. All data is fictional sample data; transfer
     confirmations do not update live inventory. In a full system, confirmed transfers would adjust stock
     at both source and destination locations.
 </p>
 
-<div class="summary-grid">
-    <div class="summary-item">
-        <span class="summary-label">Total transfers</span>
-        <span class="summary-value"><?= e((string) $summary['total']) ?></span>
-        <span class="summary-note">All records</span>
+<div class="row mt-3 mb-4">
+    <div class="col-md-4 col-lg-2 mb-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <div class="text-muted small">Total transfers</div>
+                <div class="kpi-value"><?= e((string) $summary['total']) ?></div>
+                <div class="text-muted small">All records</div>
+            </div>
+        </div>
     </div>
-    <div class="summary-item">
-        <span class="summary-label">Pending confirmation</span>
-        <span class="summary-value"><?= e((string) $summary['pending']) ?></span>
-        <span class="summary-note">Awaiting destination receipt</span>
+    <div class="col-md-4 col-lg-2 mb-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <div class="text-muted small">Pending confirmation</div>
+                <div class="kpi-value"><?= e((string) $summary['pending']) ?></div>
+                <div class="text-muted small">Awaiting destination receipt</div>
+            </div>
+        </div>
     </div>
-    <div class="summary-item">
-        <span class="summary-label">Confirmed</span>
-        <span class="summary-value"><?= e((string) $summary['confirmed']) ?></span>
-        <span class="summary-note">Received and updated</span>
+    <div class="col-md-4 col-lg-2 mb-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <div class="text-muted small">Confirmed</div>
+                <div class="kpi-value"><?= e((string) $summary['confirmed']) ?></div>
+                <div class="text-muted small">Received and updated</div>
+            </div>
+        </div>
     </div>
 </div>
 
-<section class="card">
+<section class="card mt-4">
     <div class="card-header">
-        <h2>Transfer records</h2>
-        <span class="text-small text-muted">Between warehouse and branch locations</span>
+        <div class="d-flex justify-content-between align-items-center">
+            <h2 class="mb-0">Transfer records</h2>
+            <span class="text-muted small">Between warehouse and branch locations</span>
+        </div>
     </div>
 
-    <form class="toolbar" method="get" action="<?= e(app_url('modules/transfers/index.php')) ?>" data-auto-submit>
-        <div class="field">
-            <label for="status">Filter by status</label>
-            <select id="status" name="status">
-                <option value="all" <?= $statusFilter === 'all' ? 'selected' : '' ?>>All transfers</option>
-                <option value="Pending Confirmation" <?= $statusFilter === 'Pending Confirmation' ? 'selected' : '' ?>>Pending confirmation</option>
-                <option value="Confirmed" <?= $statusFilter === 'Confirmed' ? 'selected' : '' ?>>Confirmed</option>
-            </select>
-        </div>
-        <div class="actions">
-            <button type="submit" class="btn btn-secondary">Apply filter</button>
-            <a class="btn btn-secondary" href="<?= e(app_url('modules/transfers/index.php')) ?>">Reset</a>
-        </div>
-    </form>
+    <div class="card-body">
+        <form method="get" action="<?= e(app_url('modules/transfers/index.php')) ?>" data-auto-submit class="row g-3 mb-3">
+            <div class="col-md-4">
+                <label for="status" class="form-label">Filter by status</label>
+                <select id="status" name="status" class="form-select form-select-sm">
+                    <option value="all" <?= $statusFilter === 'all' ? 'selected' : '' ?>>All transfers</option>
+                    <option value="Pending Confirmation" <?= $statusFilter === 'Pending Confirmation' ? 'selected' : '' ?>>Pending confirmation</option>
+                    <option value="Confirmed" <?= $statusFilter === 'Confirmed' ? 'selected' : '' ?>>Confirmed</option>
+                </select>
+            </div>
+            <div class="col-md-8 d-flex align-items-end gap-2">
+                <button type="submit" class="btn btn-sm btn-secondary">Apply filter</button>
+                <a class="btn btn-sm btn-outline-secondary" href="<?= e(app_url('modules/transfers/index.php')) ?>">Reset</a>
+            </div>
+        </form>
+    </div>
 
-    <div class="table-wrap">
-        <table class="data-table">
+    <div class="table-responsive">
+        <table class="table table-striped table-hover align-middle">
             <thead>
                 <tr>
                     <th>Transfer ID</th>
@@ -109,7 +125,7 @@ require __DIR__ . '/../../../includes/layout_header.php';
             </thead>
             <tbody>
             <?php if ($filtered === []): ?>
-                <tr><td colspan="7" class="empty-state">No transfers match the selected filter.</td></tr>
+                <tr><td colspan="7" class="text-center text-muted py-4">No transfers match the selected filter.</td></tr>
             <?php endif; ?>
 
             <?php foreach ($filtered as $transfer): ?>
@@ -128,23 +144,23 @@ require __DIR__ . '/../../../includes/layout_header.php';
     </div>
 </section>
 
-<section class="card">
+<section class="card mt-4">
     <div class="card-header">
-        <h2>Transfer workflow</h2>
+        <h2 class="mb-0">Transfer workflow</h2>
     </div>
     <div class="card-body">
-        <ol class="workflow-list">
-            <li><strong>Request:</strong> A source location requests to transfer stock to another location.</li>
-            <li><strong>Approval:</strong> The request is logged with product, quantity, source and destination.</li>
-            <li><strong>Shipment:</strong> Stock is physically moved from source to destination.</li>
-            <li><strong>Receipt:</strong> Destination warehouse receives and verifies the quantity.</li>
-            <li><strong>Confirmation:</strong> Receipt is confirmed, and both locations' stock is updated atomically.</li>
+        <ol class="ms-3">
+            <li class="mb-2"><strong>Request:</strong> A source location requests to transfer stock to another location.</li>
+            <li class="mb-2"><strong>Approval:</strong> The request is logged with product, quantity, source and destination.</li>
+            <li class="mb-2"><strong>Shipment:</strong> Stock is physically moved from source to destination.</li>
+            <li class="mb-2"><strong>Receipt:</strong> Destination warehouse receives and verifies the quantity.</li>
+            <li class="mb-2"><strong>Confirmation:</strong> Receipt is confirmed, and both locations' stock is updated atomically.</li>
             <li><strong>Completion:</strong> Source loses stock, destination gains stock, and the transfer is closed.</li>
         </ol>
     </div>
 </section>
 
-<p class="text-small text-muted">
+<p class="text-muted small mt-3">
     This interface displays transfers and their status only. Confirming a transfer does not update
     live inventory on this prototype. In a full system, confirmed transfers would immediately adjust
     on-hand quantities at both locations to reflect the movement.

@@ -362,34 +362,35 @@ $pageStatus   = '';
 require __DIR__ . '/../../../includes/layout_header.php';
 ?>
 
-<div class="actions page-actions">
-    <a class="btn btn-secondary btn-sm" href="<?= e(app_url('modules/sales/index.php')) ?>">Back to orders</a>
+<div class="d-flex gap-2 mb-4">
+    <a class="btn btn-outline-secondary btn-sm" href="<?= e(app_url('modules/sales/index.php')) ?>">Back to orders</a>
 </div>
 
 <?php if ($errors !== []): ?>
-    <div class="notice notice-error" role="alert">
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
         <?php foreach ($errors as $error): ?>
-            <p><?= e($error) ?></p>
+            <p class="mb-1"><?= e($error) ?></p>
         <?php endforeach; ?>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
     </div>
 <?php endif; ?>
 
-<section class="card">
-    <div class="card-header">
-        <h2>New sales order</h2>
-        <span class="badge badge-neutral">Sales only</span>
+<div class="card">
+    <div class="card-header d-flex align-items-center justify-content-between">
+        <h2 class="mb-0">New sales order</h2>
+        <span class="badge bg-secondary">Sales only</span>
     </div>
 
     <div class="card-body">
         <form method="post" action="<?= e(app_url('modules/sales/create.php')) ?>"
-              data-validate data-order-form
+              data-order-form
               data-inventory="<?= e(json_encode($inventoryForJs)) ?>">
             <?= csrf_field() ?>
 
-            <div class="form-grid">
-                <div class="field">
-                    <label for="customer_id">Customer</label>
-                    <select id="customer_id" name="customer_id" required>
+            <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                    <label for="customer_id" class="form-label">Customer</label>
+                    <select class="form-select" id="customer_id" name="customer_id" required>
                         <option value="">Select a customer</option>
                         <?php foreach ($customers as $customer): ?>
                             <option value="<?= e((string) $customer['id']) ?>"
@@ -400,9 +401,9 @@ require __DIR__ . '/../../../includes/layout_header.php';
                     </select>
                 </div>
 
-                <div class="field">
-                    <label for="location_id">Fulfilment location</label>
-                    <select id="location_id" name="location_id" required data-order-location>
+                <div class="col-md-6">
+                    <label for="location_id" class="form-label">Fulfilment location</label>
+                    <select class="form-select" id="location_id" name="location_id" required data-order-location>
                         <option value="">Select a location</option>
                         <?php foreach ($locations as $location): ?>
                             <option value="<?= e((string) $location['id']) ?>"
@@ -414,27 +415,37 @@ require __DIR__ . '/../../../includes/layout_header.php';
                 </div>
             </div>
 
-            <div class="field">
-                <label for="notes">Notes (optional)</label>
-                <input type="text" id="notes" name="notes" maxlength="255" value="<?= e($input['notes']) ?>">
+            <div class="mb-4">
+                <label for="notes" class="form-label">Notes <span class="text-muted">(optional)</span></label>
+                <input type="text" class="form-control" id="notes" name="notes" maxlength="255" value="<?= e($input['notes']) ?>" placeholder="Special instructions...">
             </div>
 
-            <div class="order-items-head">
-                <h3>Order items</h3>
-                <button type="button" class="btn btn-secondary btn-sm" data-add-item>Add item line</button>
+            <div class="mb-3">
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                    <h3 class="mb-0">Order items</h3>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" data-add-item>+ Add item</button>
+                </div>
+                <p class="text-muted small">
+                    Selecting a location filters the item list to inventory held there. The same inventory record
+                    cannot appear twice. Insufficient stock saves the entire order as Pending.
+                </p>
             </div>
-            <p class="text-small text-muted">
-                Selecting a location filters the item list to inventory held there. The same inventory record
-                cannot appear twice. Insufficient stock saves the entire order as Pending.
-            </p>
 
-            <div class="order-items" data-order-items>
-                <?php foreach ($renderRows as $rowIndex => $row): ?>
-                    <div class="order-item-container" data-item-container data-item-row>
-                        <div class="order-item-row">
-                            <div class="order-item-col-product">
-                                <label class="order-item-label">Inventory item</label>
-                                <select data-item-inventory class="order-item-select" name="inventory_id[]">
+            <div class="table-responsive mb-4">
+                <table class="table table-sm align-middle" data-order-items>
+                    <thead class="table-light">
+                        <tr>
+                            <th>Inventory item</th>
+                            <th class="text-end" style="width: 120px;">Available</th>
+                            <th class="text-end" style="width: 100px;">Quantity</th>
+                            <th style="width: 80px;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    <?php foreach ($renderRows as $rowIndex => $row): ?>
+                        <tr data-item-row>
+                            <td>
+                                <select class="form-select form-select-sm" data-item-inventory name="inventory_id[]">
                                     <option value="">Select inventory</option>
                                     <?php foreach ($inventoryRows as $inventoryRow): ?>
                                         <option value="<?= e((string) $inventoryRow['id']) ?>"
@@ -445,44 +456,37 @@ require __DIR__ . '/../../../includes/layout_header.php';
                                         </option>
                                     <?php endforeach; ?>
                                 </select>
-                            </div>
-
-                            <div class="order-item-col-available">
-                                <label class="order-item-label">Available</label>
-                                <span class="order-item-available-value" data-item-available>—</span>
-                            </div>
-
-                            <div class="order-item-col-qty">
-                                <label class="order-item-label">Quantity</label>
-                                <input type="number" min="1" max="<?= e((string) $maxQuantity) ?>" step="1"
+                                <div class="small text-muted mt-1" data-item-feedback>
+                                    Select a product to see available stock.
+                                </div>
+                            </td>
+                            <td class="text-end">
+                                <span class="badge bg-info text-dark" data-item-available>—</span>
+                            </td>
+                            <td class="text-end">
+                                <input type="number" class="form-control form-control-sm text-end" min="1" max="<?= e((string) $maxQuantity) ?>" step="1"
                                        inputmode="numeric" value="<?= e($row['quantity']) ?>"
-                                       data-item-quantity class="order-item-qty-input"
+                                       data-item-quantity
                                        name="quantity[]"
-                                       placeholder="0">
-                            </div>
-
-                            <div class="order-item-col-action">
-                                <button type="button" class="btn btn-secondary btn-sm" data-remove-item title="Remove this item">Remove</button>
-                            </div>
-                        </div>
-
-                        <div class="order-item-feedback-container">
-                            <span class="text-small text-muted order-item-feedback" data-item-feedback>
-                                Select a product to see available stock.
-                            </span>
-                        </div>
-                    </div>
-                <?php endforeach; ?>
+                                       placeholder="0" style="width: 100%;">
+                            </td>
+                            <td>
+                                <button type="button" class="btn btn-sm btn-outline-danger" data-remove-item title="Remove this item">Remove</button>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+                    </tbody>
+                </table>
             </div>
 
-            <div class="notice notice-info is-hidden" data-order-feedback role="status"></div>
+            <div class="alert alert-info d-none" role="status" data-order-feedback></div>
 
-            <div class="actions">
+            <div class="d-flex gap-2">
                 <button type="submit" class="btn btn-primary" data-order-submit>Create order</button>
-                <a class="btn btn-secondary" href="<?= e(app_url('modules/sales/index.php')) ?>">Cancel</a>
+                <a class="btn btn-outline-secondary" href="<?= e(app_url('modules/sales/index.php')) ?>">Cancel</a>
             </div>
         </form>
     </div>
-</section>
+</div>
 
 <?php require __DIR__ . '/../../../includes/layout_footer.php'; ?>

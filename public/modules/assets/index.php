@@ -63,64 +63,84 @@ $pageStatus = 'prototype';
 require __DIR__ . '/../../../includes/layout_header.php';
 ?>
 
-<div class="section-heading">
-    <h2>Equipment maintenance tracking</h2>
-    <span class="badge badge-prototype">Interactive Prototype</span>
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">Equipment maintenance tracking</h2>
+    <span class="badge bg-warning text-dark">Interactive Prototype</span>
 </div>
-<p class="section-note">
+<p class="text-muted small">
     This interface tracks company-owned assets and their maintenance schedules so asset personnel
     can prioritize overdue maintenance and plan preventive service. All data is fictional sample data;
     maintenance history is not recorded. In a full system, work orders would be created and equipment
     downtime would be tracked.
 </p>
 
-<div class="summary-grid">
-    <div class="summary-item">
-        <span class="summary-label">Total assets</span>
-        <span class="summary-value"><?= e((string) $summary['total']) ?></span>
-        <span class="summary-note">Company equipment</span>
+<div class="row mt-3 mb-4">
+    <div class="col-md-4 col-lg-2 mb-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <div class="text-muted small">Total assets</div>
+                <div class="kpi-value"><?= e((string) $summary['total']) ?></div>
+                <div class="text-muted small">Company equipment</div>
+            </div>
+        </div>
     </div>
-    <div class="summary-item">
-        <span class="summary-label">Overdue</span>
-        <span class="summary-value" style="color: var(--danger-fg);"><?= e((string) $summary['overdue']) ?></span>
-        <span class="summary-note">Requires immediate attention</span>
+    <div class="col-md-4 col-lg-2 mb-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <div class="text-muted small">Overdue</div>
+                <div class="kpi-value text-danger"><?= e((string) $summary['overdue']) ?></div>
+                <div class="text-muted small">Requires immediate attention</div>
+            </div>
+        </div>
     </div>
-    <div class="summary-item">
-        <span class="summary-label">Due soon</span>
-        <span class="summary-value" style="color: var(--warning-fg);"><?= e((string) $summary['due_soon']) ?></span>
-        <span class="summary-note">Within 7 days</span>
+    <div class="col-md-4 col-lg-2 mb-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <div class="text-muted small">Due soon</div>
+                <div class="kpi-value text-warning"><?= e((string) $summary['due_soon']) ?></div>
+                <div class="text-muted small">Within 7 days</div>
+            </div>
+        </div>
     </div>
-    <div class="summary-item">
-        <span class="summary-label">Scheduled</span>
-        <span class="summary-value"><?= e((string) $summary['scheduled']) ?></span>
-        <span class="summary-note">Maintenance planned</span>
+    <div class="col-md-4 col-lg-2 mb-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <div class="text-muted small">Scheduled</div>
+                <div class="kpi-value"><?= e((string) $summary['scheduled']) ?></div>
+                <div class="text-muted small">Maintenance planned</div>
+            </div>
+        </div>
     </div>
 </div>
 
-<section class="card">
+<section class="card mt-4">
     <div class="card-header">
-        <h2>Asset register</h2>
-        <span class="text-small text-muted">With maintenance schedules</span>
+        <div class="d-flex justify-content-between align-items-center">
+            <h2 class="mb-0">Asset register</h2>
+            <span class="text-muted small">With maintenance schedules</span>
+        </div>
     </div>
 
-    <form class="toolbar" method="get" action="<?= e(app_url('modules/assets/index.php')) ?>" data-auto-submit>
-        <div class="field">
-            <label for="status">Filter by maintenance status</label>
-            <select id="status" name="status">
-                <option value="all" <?= $statusFilter === 'all' ? 'selected' : '' ?>>All assets</option>
-                <option value="overdue" <?= $statusFilter === 'overdue' ? 'selected' : '' ?>>Overdue</option>
-                <option value="due" <?= $statusFilter === 'due' ? 'selected' : '' ?>>Due within 7 days</option>
-                <option value="scheduled" <?= $statusFilter === 'scheduled' ? 'selected' : '' ?>>Scheduled</option>
-            </select>
-        </div>
-        <div class="actions">
-            <button type="submit" class="btn btn-secondary">Apply filter</button>
-            <a class="btn btn-secondary" href="<?= e(app_url('modules/assets/index.php')) ?>">Reset</a>
-        </div>
-    </form>
+    <div class="card-body">
+        <form method="get" action="<?= e(app_url('modules/assets/index.php')) ?>" data-auto-submit class="row g-3 mb-3">
+            <div class="col-md-4">
+                <label for="status" class="form-label">Filter by maintenance status</label>
+                <select id="status" name="status" class="form-select form-select-sm">
+                    <option value="all" <?= $statusFilter === 'all' ? 'selected' : '' ?>>All assets</option>
+                    <option value="overdue" <?= $statusFilter === 'overdue' ? 'selected' : '' ?>>Overdue</option>
+                    <option value="due" <?= $statusFilter === 'due' ? 'selected' : '' ?>>Due within 7 days</option>
+                    <option value="scheduled" <?= $statusFilter === 'scheduled' ? 'selected' : '' ?>>Scheduled</option>
+                </select>
+            </div>
+            <div class="col-md-8 d-flex align-items-end gap-2">
+                <button type="submit" class="btn btn-sm btn-secondary">Apply filter</button>
+                <a class="btn btn-sm btn-outline-secondary" href="<?= e(app_url('modules/assets/index.php')) ?>">Reset</a>
+            </div>
+        </form>
+    </div>
 
-    <div class="table-wrap">
-        <table class="data-table">
+    <div class="table-responsive">
+        <table class="table table-striped table-hover align-middle">
             <thead>
                 <tr>
                     <th>Asset ID</th>
@@ -134,19 +154,19 @@ require __DIR__ . '/../../../includes/layout_header.php';
             </thead>
             <tbody>
             <?php if ($filtered === []): ?>
-                <tr><td colspan="7" class="empty-state">No assets match the selected filter.</td></tr>
+                <tr><td colspan="7" class="text-center text-muted py-4">No assets match the selected filter.</td></tr>
             <?php endif; ?>
 
             <?php foreach ($filtered as $asset):
                 $days = floor((strtotime($asset['next_maintenance']) - strtotime('2026-12-10')) / 86400);
                 if ($days < 0) {
-                    $badgeClass = 'badge-danger';
+                    $badgeClass = 'bg-danger';
                     $statusText = 'Overdue by ' . abs($days) . ' day(s)';
                 } elseif ($days <= 7) {
-                    $badgeClass = 'badge-pending';
+                    $badgeClass = 'bg-warning text-dark';
                     $statusText = 'Due in ' . $days . ' day(s)';
                 } else {
-                    $badgeClass = 'badge-active';
+                    $badgeClass = 'bg-success';
                     $statusText = 'Scheduled';
                 }
             ?>
@@ -165,22 +185,22 @@ require __DIR__ . '/../../../includes/layout_header.php';
     </div>
 </section>
 
-<section class="card">
+<section class="card mt-4">
     <div class="card-header">
-        <h2>Maintenance workflow</h2>
+        <h2 class="mb-0">Maintenance workflow</h2>
     </div>
     <div class="card-body">
-        <ol class="workflow-list">
-            <li><strong>Schedule:</strong> Assets are due for preventive maintenance on a fixed schedule based on hours or time.</li>
-            <li><strong>Alert:</strong> Overdue and near-due assets are highlighted for immediate scheduling.</li>
-            <li><strong>Assign:</strong> A work order is created and assigned to qualified maintenance technicians.</li>
-            <li><strong>Execute:</strong> Maintenance is performed and recorded with parts used and technician notes.</li>
+        <ol class="ms-3">
+            <li class="mb-2"><strong>Schedule:</strong> Assets are due for preventive maintenance on a fixed schedule based on hours or time.</li>
+            <li class="mb-2"><strong>Alert:</strong> Overdue and near-due assets are highlighted for immediate scheduling.</li>
+            <li class="mb-2"><strong>Assign:</strong> A work order is created and assigned to qualified maintenance technicians.</li>
+            <li class="mb-2"><strong>Execute:</strong> Maintenance is performed and recorded with parts used and technician notes.</li>
             <li><strong>Update:</strong> Next maintenance date is calculated from the service record.</li>
         </ol>
     </div>
 </section>
 
-<p class="text-small text-muted">
+<p class="text-muted small mt-3">
     This interface displays maintenance schedules only. Recording maintenance work orders and
     updating next-due dates is not available here. In a full system, completed maintenance would
     automatically recalculate the next service date and reduce unplanned downtime.

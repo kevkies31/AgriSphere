@@ -103,72 +103,78 @@ $pageStatus   = '';
 require __DIR__ . '/../includes/layout_header.php';
 ?>
 
-<section class="card">
-    <div class="card-header">
-        <h2>Your access</h2>
-        <span class="badge badge-neutral"><?= e($role) ?></span>
+<div class="card mb-4">
+    <div class="card-header d-flex align-items-center justify-content-between">
+        <h2 class="mb-0">Your access</h2>
+        <span class="badge bg-secondary"><?= e($role) ?></span>
     </div>
     <div class="card-body">
-        <dl class="definition-list">
-            <dt>Account</dt>
-            <dd><?= e($currentUser['username']) ?></dd>
-            <dt>Full name</dt>
-            <dd><?= e($currentUser['full_name']) ?></dd>
-            <dt>Role permissions</dt>
-            <dd><?= e(dashboard_permission_note($role)) ?></dd>
+        <dl class="row mb-0">
+            <dt class="col-sm-3">Account</dt>
+            <dd class="col-sm-9"><?= e($currentUser['username']) ?></dd>
+            <dt class="col-sm-3">Full name</dt>
+            <dd class="col-sm-9"><?= e($currentUser['full_name']) ?></dd>
+            <dt class="col-sm-3">Role permissions</dt>
+            <dd class="col-sm-9"><?= e(dashboard_permission_note($role)) ?></dd>
         </dl>
     </div>
-</section>
-
-<div class="section-heading">
-    <h2>Live database statistics</h2>
-    <span class="badge badge-active">Live data</span>
 </div>
-<p class="section-note">
-    Read directly from the <code>agrisphere_connect</code> database when this page loaded<?= $generatedAt !== null ? ' (server time ' . e((string) $generatedAt) . ')' : '' ?>.
-    These values change only when records change.
-</p>
 
 <?php if ($inventorySummary !== null): ?>
-    <div class="summary-grid">
-        <div class="summary-item">
-            <span class="summary-label">Inventory records</span>
-            <span class="summary-value"><?= e((string) $inventorySummary['records']) ?></span>
-            <span class="summary-note">Active product/location rows</span>
+    <div class="row g-3 mb-4">
+        <div class="col-md-6 col-lg-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <div class="kpi-value"><?= e((string) $inventorySummary['records']) ?></div>
+                    <div class="small">Inventory records</div>
+                    <div class="text-muted" style="font-size: 0.8rem;">Active product/location rows</div>
+                </div>
+            </div>
         </div>
-        <div class="summary-item">
-            <span class="summary-label">Units on hand</span>
-            <span class="summary-value"><?= e((string) $inventorySummary['on_hand']) ?></span>
-            <span class="summary-note">Physical stock</span>
+        <div class="col-md-6 col-lg-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <div class="kpi-value"><?= e((string) $inventorySummary['on_hand']) ?></div>
+                    <div class="small">Units on hand</div>
+                    <div class="text-muted" style="font-size: 0.8rem;">Physical stock</div>
+                </div>
+            </div>
         </div>
-        <div class="summary-item">
-            <span class="summary-label">Units reserved</span>
-            <span class="summary-value"><?= e((string) $inventorySummary['reserved']) ?></span>
-            <span class="summary-note">Held by reserved orders</span>
+        <div class="col-md-6 col-lg-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <div class="kpi-value"><?= e((string) $inventorySummary['reserved']) ?></div>
+                    <div class="small">Units reserved</div>
+                    <div class="text-muted" style="font-size: 0.8rem;">Held by reserved orders</div>
+                </div>
+            </div>
         </div>
-        <div class="summary-item">
-            <span class="summary-label">Available</span>
-            <span class="summary-value"><?= e((string) ((int) $inventorySummary['on_hand'] - (int) $inventorySummary['reserved'])) ?></span>
-            <span class="summary-note">On hand minus reserved</span>
+        <div class="col-md-6 col-lg-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <div class="kpi-value"><?= e((string) ((int) $inventorySummary['on_hand'] - (int) $inventorySummary['reserved'])) ?></div>
+                    <div class="small">Available</div>
+                    <div class="text-muted" style="font-size: 0.8rem;">On hand minus reserved</div>
+                </div>
+            </div>
         </div>
     </div>
 
-    <section class="card">
+    <div class="card mb-4">
         <div class="card-header">
-            <h2>Stock by location</h2>
-            <span class="text-small text-muted">From locations and inventory tables</span>
+            <h3 class="mb-0">Stock by location</h3>
         </div>
-        <div class="table-wrap">
-            <table class="data-table">
-                <thead>
+        <div class="table-responsive">
+            <table class="table table-striped table-hover align-middle mb-0">
+                <thead class="table-light">
                     <tr>
                         <th>Code</th>
                         <th>Location</th>
                         <th>Type</th>
-                        <th class="num">Records</th>
-                        <th class="num">On hand</th>
-                        <th class="num">Reserved</th>
-                        <th class="num">Available</th>
+                        <th class="text-end">Records</th>
+                        <th class="text-end">On hand</th>
+                        <th class="text-end">Reserved</th>
+                        <th class="text-end">Available</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -177,54 +183,70 @@ require __DIR__ . '/../includes/layout_header.php';
                         <td><?= e($row['code']) ?></td>
                         <td><?= e($row['name']) ?></td>
                         <td><?= e($row['type']) ?></td>
-                        <td class="num"><?= e((string) $row['records']) ?></td>
-                        <td class="num"><?= e((string) $row['on_hand']) ?></td>
-                        <td class="num"><?= e((string) $row['reserved']) ?></td>
-                        <td class="num"><?= e((string) $row['available']) ?></td>
+                        <td class="text-end"><?= e((string) $row['records']) ?></td>
+                        <td class="text-end"><?= e((string) $row['on_hand']) ?></td>
+                        <td class="text-end"><?= e((string) $row['reserved']) ?></td>
+                        <td class="text-end"><?= e((string) $row['available']) ?></td>
                     </tr>
                 <?php endforeach; ?>
                 </tbody>
             </table>
         </div>
-    </section>
+    </div>
 <?php else: ?>
-    <div class="notice notice-info" role="status">
+    <div class="alert alert-info alert-dismissible fade show" role="alert">
         Your role does not include inventory statistics. Module pages remain available where your role allows.
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
     </div>
 <?php endif; ?>
 
 <?php if ($orderSummary !== null): ?>
-    <div class="summary-grid">
-        <div class="summary-item">
-            <span class="summary-label">Orders total</span>
-            <span class="summary-value"><?= e((string) $orderSummary['total']) ?></span>
-            <span class="summary-note">All recorded orders</span>
+    <div class="row g-3 mb-4">
+        <div class="col-md-6 col-lg-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <div class="kpi-value"><?= e((string) $orderSummary['total']) ?></div>
+                    <div class="small">Orders total</div>
+                    <div class="text-muted" style="font-size: 0.8rem;">All recorded orders</div>
+                </div>
+            </div>
         </div>
-        <div class="summary-item">
-            <span class="summary-label">Pending</span>
-            <span class="summary-value"><?= e((string) ($orderSummary['pending'] ?? 0)) ?></span>
-            <span class="summary-note">Saved without reservation</span>
+        <div class="col-md-6 col-lg-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <div class="kpi-value text-warning"><?= e((string) ($orderSummary['pending'] ?? 0)) ?></div>
+                    <div class="small">Pending</div>
+                    <div class="text-muted" style="font-size: 0.8rem;">Saved without reservation</div>
+                </div>
+            </div>
         </div>
-        <div class="summary-item">
-            <span class="summary-label">Reserved</span>
-            <span class="summary-value"><?= e((string) ($orderSummary['reserved'] ?? 0)) ?></span>
-            <span class="summary-note">Stock held</span>
+        <div class="col-md-6 col-lg-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <div class="kpi-value text-success"><?= e((string) ($orderSummary['reserved'] ?? 0)) ?></div>
+                    <div class="small">Reserved</div>
+                    <div class="text-muted" style="font-size: 0.8rem;">Stock held</div>
+                </div>
+            </div>
         </div>
-        <div class="summary-item">
-            <span class="summary-label">Cancelled</span>
-            <span class="summary-value"><?= e((string) ($orderSummary['cancelled'] ?? 0)) ?></span>
-            <span class="summary-note">Reservation released</span>
+        <div class="col-md-6 col-lg-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <div class="kpi-value text-secondary"><?= e((string) ($orderSummary['cancelled'] ?? 0)) ?></div>
+                    <div class="small">Cancelled</div>
+                    <div class="text-muted" style="font-size: 0.8rem;">Reservation released</div>
+                </div>
+            </div>
         </div>
     </div>
 
-    <section class="card">
+    <div class="card mb-4">
         <div class="card-header">
-            <h2>Recent sales orders</h2>
-            <span class="text-small text-muted">Five most recent records</span>
+            <h3 class="mb-0">Recent sales orders</h3>
         </div>
-        <div class="table-wrap">
-            <table class="data-table">
-                <thead>
+        <div class="table-responsive">
+            <table class="table table-striped table-hover align-middle mb-0">
+                <thead class="table-light">
                     <tr>
                         <th>Order</th>
                         <th>Customer</th>
@@ -235,7 +257,7 @@ require __DIR__ . '/../includes/layout_header.php';
                 </thead>
                 <tbody>
                 <?php if ($recentOrders === []): ?>
-                    <tr><td colspan="5" class="empty-state">No sales orders recorded.</td></tr>
+                    <tr><td colspan="5" class="text-center text-muted py-4">No sales orders recorded.</td></tr>
                 <?php endif; ?>
                 <?php foreach ($recentOrders as $order): ?>
                     <tr>
@@ -243,104 +265,116 @@ require __DIR__ . '/../includes/layout_header.php';
                         <td><?= e($order['customer_name']) ?></td>
                         <td><?= e($order['location_code']) ?></td>
                         <td><?= order_status_badge((string) $order['status']) ?></td>
-                        <td class="text-small"><?= e(substr((string) $order['created_at'], 0, 16)) ?></td>
+                        <td class="small"><?= e(substr((string) $order['created_at'], 0, 16)) ?></td>
                     </tr>
                 <?php endforeach; ?>
                 </tbody>
             </table>
         </div>
-    </section>
+    </div>
 <?php endif; ?>
 
 <?php if ($activeUsers !== null): ?>
-    <div class="summary-grid">
-        <div class="summary-item">
-            <span class="summary-label">Active accounts</span>
-            <span class="summary-value"><?= e((string) $activeUsers) ?></span>
-            <span class="summary-note">Administrator view</span>
+    <div class="row g-3 mb-4">
+        <div class="col-md-6 col-lg-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <div class="kpi-value"><?= e((string) $activeUsers) ?></div>
+                    <div class="small">Active accounts</div>
+                    <div class="text-muted" style="font-size: 0.8rem;">Administrator view</div>
+                </div>
+            </div>
         </div>
     </div>
 <?php endif; ?>
 
-<div class="section-heading">
-    <h2>Case study baseline figures</h2>
-    <span class="badge badge-neutral">Case study</span>
-</div>
-<p class="section-note"><?= e($caseBaseline['note']) ?> Source: <?= e($caseBaseline['source']) ?>.</p>
+<h2 class="mb-3 mt-4">Case study baseline figures</h2>
+<p class="text-muted small"><?= e($caseBaseline['note']) ?> Source: <?= e($caseBaseline['source']) ?>.</p>
 
-<section class="card">
-    <div class="table-wrap">
-        <table class="data-table baseline-table">
-            <caption>Reported values, not live system data.</caption>
-            <thead>
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-striped align-middle mb-0">
+            <caption class="caption-top text-muted small">Reported values, not live system data.</caption>
+            <thead class="table-light">
                 <tr>
                     <th>Operational indicator</th>
-                    <th class="num">Recorded value</th>
+                    <th class="text-end">Recorded value</th>
                 </tr>
             </thead>
             <tbody>
             <?php foreach ($caseBaseline['indicators'] as $indicator): ?>
                 <tr>
                     <td><?= e($indicator['label']) ?></td>
-                    <td class="num"><?= e((string) $indicator['value']) ?></td>
+                    <td class="text-end"><?= e((string) $indicator['value']) ?></td>
                 </tr>
             <?php endforeach; ?>
             </tbody>
         </table>
     </div>
-</section>
-
-<div class="section-heading">
-    <h2>Modules</h2>
-    <span class="badge badge-neutral"><?= count($allowedModules) ?> available to your role</span>
 </div>
-<p class="section-note">
+
+
+<h2 class="mb-3 mt-4">Modules</h2>
+<p class="text-muted small">
     Inventory management and sales orders are live. Every other module page lists its approved
     functionality and implementation status. Prototype screens are labelled.
 </p>
 
-<div class="module-grid">
+<div class="row g-3 mb-4">
     <?php foreach ($allowedModules as $moduleKey => $info):
         $entry = $info['entry'];
         $definition = $info['definition'];
         $statusKey = (string) $entry['status'];
         $isPrototype = $statusKey === 'prototype';
         $isFunctional = $statusKey === 'functional';
-        $statusClass = $isFunctional ? 'badge-active' : ($isPrototype ? 'badge-prototype' : 'badge-neutral');
+        $statusBg = $isFunctional ? 'bg-success' : ($isPrototype ? 'bg-warning text-dark' : 'bg-secondary');
         $statusLabel = $isFunctional
             ? ($moduleKey === 'wm' ? 'Functional CRUD' : ($moduleKey === 'sd' ? 'Partial functionality' : 'Functional'))
             : ($isPrototype ? 'Interactive prototype' : 'Planned');
     ?>
-        <article class="module-card <?= $isPrototype ? 'is-prototype' : '' ?>">
-            <div class="module-card-header">
-                <h3><a href="<?= e(app_url($entry['url'])) ?>"><?= e($entry['label']) ?></a></h3>
-                <span class="badge badge-neutral"><?= e($entry['code']) ?></span>
+        <div class="col-md-6 col-lg-4">
+            <div class="card h-100 <?= $isPrototype ? 'border-info' : '' ?>">
+                <div class="card-header bg-light d-flex align-items-center justify-content-between">
+                    <h5 class="mb-0"><a href="<?= e(app_url($entry['url'])) ?>" class="text-decoration-none"><?= e($entry['label']) ?></a></h5>
+                    <span class="badge bg-secondary"><?= e($entry['code']) ?></span>
+                </div>
+                <div class="card-body">
+                    <p class="mb-3"><?= e($definition['tagline'] ?? '') ?></p>
+                    <?php if ($isPrototype): ?>
+                        <div class="alert alert-info py-2 px-3 small mb-0" role="status">
+                            <strong>Prototype:</strong> Sample data, no database writes.
+                        </div>
+                    <?php endif; ?>
+                </div>
+                <div class="card-footer bg-light d-flex align-items-center justify-content-between">
+                    <span class="badge <?= e($statusBg) ?>"><?= e($statusLabel) ?></span>
+                    <?php if ($moduleKey === 'wm'): ?>
+                        <a href="<?= e(app_url('modules/transfers/index.php')) ?>" class="small">Branch transfers →</a>
+                    <?php endif; ?>
+                </div>
             </div>
-            <p><?= e($definition['tagline'] ?? '') ?></p>
-            <div class="module-card-footer">
-                <span class="badge <?= e($statusClass) ?>"><?= e($statusLabel) ?></span>
-                <?php if ($moduleKey === 'wm'): ?>
-                    <a href="<?= e(app_url('modules/transfers/index.php')) ?>">Branch transfers</a>
-                <?php endif; ?>
-            </div>
-        </article>
+        </div>
     <?php endforeach; ?>
 
     <?php if ($role === 'Administrator'): ?>
-        <article class="module-card">
-            <div class="module-card-header">
-                <h3><a href="<?= e(app_url('admin/users.php')) ?>">Users &amp; Roles</a></h3>
-                <span class="badge badge-neutral">Admin</span>
+        <div class="col-md-6 col-lg-4">
+            <div class="card h-100">
+                <div class="card-header bg-light d-flex align-items-center justify-content-between">
+                    <h5 class="mb-0"><a href="<?= e(app_url('admin/users.php')) ?>" class="text-decoration-none">Users &amp; Roles</a></h5>
+                    <span class="badge bg-secondary">Admin</span>
+                </div>
+                <div class="card-body">
+                    <p class="mb-0">Create accounts, assign one of the nine approved roles and deactivate access.</p>
+                </div>
+                <div class="card-footer bg-light">
+                    <span class="badge bg-success">Functional</span>
+                </div>
             </div>
-            <p>Create accounts, assign one of the nine approved roles and deactivate access.</p>
-            <div class="module-card-footer">
-                <span class="badge badge-active">Functional</span>
-            </div>
-        </article>
+        </div>
     <?php endif; ?>
 </div>
 
-<p class="text-small text-muted">
+<p class="text-muted small">
     Inventory management is live and writes business records. Prototype module pages use fictional
     sample data when their interfaces are built in a later phase. All demonstration records in this system are fictional.
 </p>

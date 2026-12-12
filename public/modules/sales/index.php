@@ -95,94 +95,116 @@ $pageStatus   = '';
 require __DIR__ . '/../../../includes/layout_header.php';
 ?>
 
-<div class="section-heading">
-    <h2>Live sales orders</h2>
-    <span class="badge badge-active">Partial functionality</span>
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">Live sales orders</h2>
+    <span class="badge bg-info">Partial functionality</span>
 </div>
-<p class="section-note">
+<p class="text-muted small">
     Creating an order verifies available stock (on hand minus reserved). Sufficient stock is reserved
     atomically; insufficient stock saves the whole order as Pending with no reservation.
     Dispatch, delivery and billing are not included.
 </p>
 
-<div class="summary-grid">
-    <div class="summary-item">
-        <span class="summary-label">Orders</span>
-        <span class="summary-value"><?= e((string) $summary['total']) ?></span>
-        <span class="summary-note">All recorded orders</span>
+<div class="row mt-3 mb-4">
+    <div class="col-6 col-md-4 col-lg mb-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <div class="text-muted small">Orders</div>
+                <div class="kpi-value"><?= e((string) $summary['total']) ?></div>
+                <div class="text-muted small">All recorded</div>
+            </div>
+        </div>
     </div>
-    <div class="summary-item">
-        <span class="summary-label">Pending</span>
-        <span class="summary-value"><?= e((string) $summary['pending']) ?></span>
-        <span class="summary-note">No stock reserved</span>
+    <div class="col-6 col-md-4 col-lg mb-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <div class="text-muted small">Pending</div>
+                <div class="kpi-value"><?= e((string) $summary['pending']) ?></div>
+                <div class="text-muted small">No stock reserved</div>
+            </div>
+        </div>
     </div>
-    <div class="summary-item">
-        <span class="summary-label">Reserved</span>
-        <span class="summary-value"><?= e((string) $summary['reserved']) ?></span>
-        <span class="summary-note">Stock held</span>
+    <div class="col-6 col-md-4 col-lg mb-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <div class="text-muted small">Reserved</div>
+                <div class="kpi-value"><?= e((string) $summary['reserved']) ?></div>
+                <div class="text-muted small">Stock held</div>
+            </div>
+        </div>
     </div>
-    <div class="summary-item">
-        <span class="summary-label">Cancelled</span>
-        <span class="summary-value"><?= e((string) $summary['cancelled']) ?></span>
-        <span class="summary-note">Reservations released</span>
+    <div class="col-6 col-md-4 col-lg mb-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <div class="text-muted small">Cancelled</div>
+                <div class="kpi-value"><?= e((string) $summary['cancelled']) ?></div>
+                <div class="text-muted small">Released</div>
+            </div>
+        </div>
     </div>
-    <div class="summary-item">
-        <span class="summary-label">Active reservations</span>
-        <span class="summary-value"><?= e((string) $activeReservations) ?></span>
-        <span class="summary-note">Rows holding stock</span>
+    <div class="col-6 col-md-4 col-lg mb-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <div class="text-muted small">Active reservations</div>
+                <div class="kpi-value"><?= e((string) $activeReservations) ?></div>
+                <div class="text-muted small">Holding stock</div>
+            </div>
+        </div>
     </div>
 </div>
 
-<section class="card">
-    <div class="card-header">
-        <h2>Order records</h2>
+<section class="card mt-4">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h2 class="mb-0">Order records</h2>
         <?php if ($canWrite): ?>
-            <a class="btn btn-primary" href="<?= e(app_url('modules/sales/create.php')) ?>">Create sales order</a>
+            <a class="btn btn-primary btn-sm" href="<?= e(app_url('modules/sales/create.php')) ?>">Create sales order</a>
         <?php else: ?>
-            <span class="badge badge-neutral">Read-only role</span>
+            <span class="badge bg-secondary">Read-only role</span>
         <?php endif; ?>
     </div>
 
-    <form class="toolbar" method="get" action="<?= e(app_url('modules/sales/index.php')) ?>" data-auto-submit>
-        <div class="field">
-            <label for="q">Search</label>
-            <input type="search" id="q" name="q" value="<?= e($filters['q']) ?>"
-                   placeholder="Order number or customer">
-        </div>
+    <div class="card-body">
+        <form method="get" action="<?= e(app_url('modules/sales/index.php')) ?>" data-auto-submit class="row g-2 mb-3">
+            <div class="col-md-3">
+                <label for="q" class="form-label">Search</label>
+                <input type="search" id="q" name="q" class="form-control form-control-sm" value="<?= e($filters['q']) ?>"
+                       placeholder="Order number or customer">
+            </div>
 
-        <div class="field">
-            <label for="status">Status</label>
-            <select id="status" name="status">
-                <?php foreach (['all' => 'All statuses', 'Pending' => 'Pending', 'Reserved' => 'Reserved', 'Cancelled' => 'Cancelled'] as $value => $label): ?>
-                    <option value="<?= e($value) ?>" <?= $filters['status'] === $value ? 'selected' : '' ?>>
-                        <?= e($label) ?>
-                    </option>
-                <?php endforeach; ?>
-            </select>
-        </div>
+            <div class="col-md-2">
+                <label for="status" class="form-label">Status</label>
+                <select id="status" name="status" class="form-select form-select-sm">
+                    <?php foreach (['all' => 'All statuses', 'Pending' => 'Pending', 'Reserved' => 'Reserved', 'Cancelled' => 'Cancelled'] as $value => $label): ?>
+                        <option value="<?= e($value) ?>" <?= $filters['status'] === $value ? 'selected' : '' ?>>
+                            <?= e($label) ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
 
-        <div class="field">
-            <label for="location">Location</label>
-            <select id="location" name="location">
-                <option value="">All locations</option>
-                <?php foreach ($locations as $location): ?>
-                    <option value="<?= e((string) $location['id']) ?>"
-                        <?= $locationId === (int) $location['id'] ? 'selected' : '' ?>>
-                        <?= e($location['code'] . ' - ' . $location['name']) ?>
-                    </option>
-                <?php endforeach; ?>
-            </select>
-        </div>
+            <div class="col-md-3">
+                <label for="location" class="form-label">Location</label>
+                <select id="location" name="location" class="form-select form-select-sm">
+                    <option value="">All locations</option>
+                    <?php foreach ($locations as $location): ?>
+                        <option value="<?= e((string) $location['id']) ?>"
+                            <?= $locationId === (int) $location['id'] ? 'selected' : '' ?>>
+                            <?= e($location['code'] . ' - ' . $location['name']) ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
 
-        <div class="actions">
-            <button type="submit" class="btn btn-secondary">Apply filters</button>
-            <a class="btn btn-secondary" href="<?= e(app_url('modules/sales/index.php')) ?>">Reset</a>
-        </div>
-    </form>
+            <div class="col-md-4 d-flex align-items-end gap-2">
+                <button type="submit" class="btn btn-sm btn-secondary">Apply filters</button>
+                <a class="btn btn-sm btn-outline-secondary" href="<?= e(app_url('modules/sales/index.php')) ?>">Reset</a>
+            </div>
+        </form>
+    </div>
 
-    <div class="table-wrap">
-        <table class="data-table">
-            <thead>
+    <div class="table-responsive">
+        <table class="table table-striped table-hover align-middle">
+            <thead class="table-light">
                 <tr>
                     <th>Order</th>
                     <th>Customer</th>
@@ -196,7 +218,7 @@ require __DIR__ . '/../../../includes/layout_header.php';
             </thead>
             <tbody>
             <?php if ($orders === []): ?>
-                <tr><td colspan="8" class="empty-state">No sales orders match the selected filters.</td></tr>
+                <tr><td colspan="8" class="text-center text-muted py-4">No sales orders match the selected filters.</td></tr>
             <?php endif; ?>
 
             <?php foreach ($orders as $order):
@@ -207,23 +229,19 @@ require __DIR__ . '/../../../includes/layout_header.php';
                     <td><?= e($order['customer_name']) ?></td>
                     <td>
                         <?= e($order['location_code']) ?>
-                        <span class="text-small text-muted block"><?= e($order['location_name']) ?></span>
+                        <div class="small text-muted"><?= e($order['location_name']) ?></div>
                     </td>
                     <td class="num"><?= e((string) $order['line_count']) ?></td>
                     <td class="num"><?= e((string) $order['total_quantity']) ?></td>
                     <td><?= sales_status_badge((string) $order['status']) ?></td>
-                    <td class="text-small"><?= e(substr((string) $order['created_at'], 0, 16)) ?></td>
+                    <td class="small"><?= e(substr((string) $order['created_at'], 0, 16)) ?></td>
                     <td>
-                        <div class="row-actions">
-                            <a class="btn btn-secondary btn-sm" href="<?= e($viewUrl) ?>">View</a>
+                        <div class="btn-group btn-group-sm" role="group">
+                            <a class="btn btn-outline-secondary" href="<?= e($viewUrl) ?>">View</a>
                             <?php if ($canWrite && $order['status'] !== 'Cancelled'): ?>
-                                <form method="post" class="inline-form"
-                                      action="<?= e(app_url('modules/sales/cancel.php')) ?>"
-                                      data-confirm="Cancel <?= e($order['order_no']) ?>? <?= $order['status'] === 'Reserved' ? 'Active reservations will be released.' : 'No stock is reserved for this order.' ?>">
-                                    <?= csrf_field() ?>
-                                    <input type="hidden" name="id" value="<?= e((string) $order['id']) ?>">
-                                    <button type="submit" class="btn btn-danger btn-sm">Cancel</button>
-                                </form>
+                                <button type="button" class="btn btn-danger" 
+                                        data-bs-toggle="modal" 
+                                        data-bs-target="#cancelModal<?= e((string) $order['id']) ?>">Cancel</button>
                             <?php endif; ?>
                         </div>
                     </td>
@@ -234,7 +252,39 @@ require __DIR__ . '/../../../includes/layout_header.php';
     </div>
 </section>
 
-<p class="text-small text-muted">
+<!-- Cancel modals for each order -->
+<?php foreach ($orders as $order): ?>
+    <?php if ($canWrite && $order['status'] !== 'Cancelled'): ?>
+    <div class="modal fade" id="cancelModal<?= e((string) $order['id']) ?>" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-sm">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Cancel <?= e($order['order_no']) ?>?</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <?php if ($order['status'] === 'Reserved'): ?>
+                        <p>Active reservations will be released and returned to available stock.</p>
+                    <?php else: ?>
+                        <p>No stock is reserved for this order. Cancellation leaves inventory unchanged.</p>
+                    <?php endif; ?>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Keep</button>
+                    <form method="post" class="d-inline"
+                          action="<?= e(app_url('modules/sales/cancel.php')) ?>">
+                        <?= csrf_field() ?>
+                        <input type="hidden" name="id" value="<?= e((string) $order['id']) ?>">
+                        <button type="submit" class="btn btn-danger btn-sm">Cancel order</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    <?php endif; ?>
+<?php endforeach; ?>
+
+<p class="text-muted small mt-3">
     Reserved orders hold stock without reducing physical on-hand quantity. Cancelling a Reserved order
     releases each active reservation once and returns the quantity to available stock.
 </p>

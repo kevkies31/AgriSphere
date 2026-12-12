@@ -163,72 +163,73 @@ require __DIR__ . '/../../../includes/layout_header.php';
     </div>
 </div>
 
-<section class="card">
-    <div class="card-header">
-        <h2>Stock records</h2>
+<section class="card mb-4">
+    <div class="card-header d-flex align-items-center justify-content-between">
+        <h3 class="mb-0">Stock records</h3>
         <?php if ($canWrite): ?>
-            <a class="btn btn-primary" href="<?= e(app_url('modules/inventory/create.php')) ?>">
-                Create inventory record
+            <a class="btn btn-sm btn-primary" href="<?= e(app_url('modules/inventory/create.php')) ?>">
+                + Create record
             </a>
         <?php else: ?>
-            <span class="badge badge-neutral">Read-only role</span>
+            <span class="badge bg-secondary">Read-only</span>
         <?php endif; ?>
     </div>
 
-    <form class="toolbar" method="get" action="<?= e(app_url('modules/inventory/index.php')) ?>"
-          data-auto-submit>
-        <div class="field">
-            <label for="q">Search</label>
-            <input type="search" id="q" name="q" value="<?= e($filters['q']) ?>"
-                   placeholder="SKU, product, category or location">
-        </div>
+    <div class="card-body bg-light border-bottom p-3">
+        <form method="get" action="<?= e(app_url('modules/inventory/index.php')) ?>" class="row g-2">
+            <div class="col-12 col-md-4">
+                <label for="q" class="form-label small">Search</label>
+                <input type="search" class="form-control form-control-sm" id="q" name="q" value="<?= e($filters['q']) ?>"
+                       placeholder="SKU, product, category, location">
+            </div>
 
-        <div class="field">
-            <label for="category">Category</label>
-            <select id="category" name="category">
-                <option value="">All categories</option>
-                <?php foreach ($categories as $category): ?>
-                    <option value="<?= e((string) $category['id']) ?>"
-                        <?= $categoryId === (int) $category['id'] ? 'selected' : '' ?>>
-                        <?= e($category['name']) ?>
-                    </option>
-                <?php endforeach; ?>
-            </select>
-        </div>
+            <div class="col-12 col-md-3">
+                <label for="category" class="form-label small">Category</label>
+                <select class="form-select form-select-sm" id="category" name="category">
+                    <option value="">All categories</option>
+                    <?php foreach ($categories as $category): ?>
+                        <option value="<?= e((string) $category['id']) ?>"
+                            <?= $categoryId === (int) $category['id'] ? 'selected' : '' ?>>
+                            <?= e($category['name']) ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
 
-        <div class="field">
-            <label for="location">Location</label>
-            <select id="location" name="location">
-                <option value="">All locations</option>
-                <?php foreach ($locations as $location): ?>
-                    <option value="<?= e((string) $location['id']) ?>"
-                        <?= $locationId === (int) $location['id'] ? 'selected' : '' ?>>
-                        <?= e($location['code'] . ' - ' . $location['name']) ?>
-                    </option>
-                <?php endforeach; ?>
-            </select>
-        </div>
+            <div class="col-12 col-md-3">
+                <label for="location" class="form-label small">Location</label>
+                <select class="form-select form-select-sm" id="location" name="location">
+                    <option value="">All locations</option>
+                    <?php foreach ($locations as $location): ?>
+                        <option value="<?= e((string) $location['id']) ?>"
+                            <?= $locationId === (int) $location['id'] ? 'selected' : '' ?>>
+                            <?= e($location['code'] . ' - ' . $location['name']) ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
 
-        <div class="field">
-            <label for="status">Status</label>
-            <select id="status" name="status">
-                <option value="active"   <?= $filters['status'] === 'active' ? 'selected' : '' ?>>Active records</option>
-                <option value="low"      <?= $filters['status'] === 'low' ? 'selected' : '' ?>>Low stock</option>
-                <option value="out"      <?= $filters['status'] === 'out' ? 'selected' : '' ?>>Out of stock</option>
-                <option value="archived" <?= $filters['status'] === 'archived' ? 'selected' : '' ?>>Archived</option>
-                <option value="all"      <?= $filters['status'] === 'all' ? 'selected' : '' ?>>All records</option>
-            </select>
-        </div>
+            <div class="col-12 col-md-2">
+                <label for="status" class="form-label small">Status</label>
+                <select class="form-select form-select-sm" id="status" name="status">
+                    <option value="active"   <?= $filters['status'] === 'active' ? 'selected' : '' ?>>Active</option>
+                    <option value="low"      <?= $filters['status'] === 'low' ? 'selected' : '' ?>>Low stock</option>
+                    <option value="out"      <?= $filters['status'] === 'out' ? 'selected' : '' ?>>Out of stock</option>
+                    <option value="archived" <?= $filters['status'] === 'archived' ? 'selected' : '' ?>>Archived</option>
+                    <option value="all"      <?= $filters['status'] === 'all' ? 'selected' : '' ?>>All</option>
+                </select>
+            </div>
 
-        <div class="actions">
-            <button type="submit" class="btn btn-secondary">Apply filters</button>
-            <a class="btn btn-secondary" href="<?= e(app_url('modules/inventory/index.php')) ?>">Reset</a>
-        </div>
-    </form>
+            <div class="col-12 d-flex gap-2 align-items-end">
+                <button type="submit" class="btn btn-sm btn-secondary">Apply</button>
+                <a class="btn btn-sm btn-outline-secondary" href="<?= e(app_url('modules/inventory/index.php')) ?>">Reset</a>
+            </div>
+        </form>
+    </div>
 
-    <div class="table-wrap">
-        <table class="data-table">
-            <thead>
+    <div class="table-responsive">
+        <table class="table table-striped table-hover align-middle mb-0">
+            <thead class="table-light">
                 <tr>
                     <th>Product</th>
                     <th>Category</th>
@@ -244,7 +245,7 @@ require __DIR__ . '/../../../includes/layout_header.php';
             <tbody>
             <?php if ($records === []): ?>
                 <tr>
-                    <td colspan="9" class="empty-state">
+                    <td colspan="9" class="text-center text-muted py-4">
                         No inventory records match the selected filters.
                     </td>
                 </tr>
@@ -262,12 +263,12 @@ require __DIR__ . '/../../../includes/layout_header.php';
                 <tr>
                     <td>
                         <strong><?= e($row['product_name']) ?></strong>
-                        <span class="text-small text-muted block"><?= e($row['sku']) ?></span>
+                        <div class="small text-muted"><?= e($row['sku']) ?></div>
                     </td>
                     <td><?= e($row['category_name']) ?></td>
                     <td>
                         <?= e($row['location_code']) ?>
-                        <span class="text-small text-muted block"><?= e($row['location_name']) ?></span>
+                        <div class="small text-muted"><?= e($row['location_name']) ?></div>
                     </td>
                     <td class="num"><?= e((string) $row['on_hand']) ?></td>
                     <td class="num"><?= e((string) $row['reserved']) ?></td>
@@ -275,23 +276,19 @@ require __DIR__ . '/../../../includes/layout_header.php';
                     <td class="num"><?= e((string) $row['reorder_level']) ?></td>
                     <td><span class="badge <?= e($status['class']) ?>"><?= e($status['label']) ?></span></td>
                     <td>
-                        <div class="row-actions">
-                            <a class="btn btn-secondary btn-sm" href="<?= e($viewUrl) ?>">View</a>
+                        <div class="btn-group btn-group-sm" role="group">
+                            <a class="btn btn-outline-secondary" href="<?= e($viewUrl) ?>">View</a>
 
                             <?php if ($canWrite && $isActive): ?>
-                                <a class="btn btn-secondary btn-sm"
+                                <a class="btn btn-outline-secondary"
                                    href="<?= e(app_url('modules/inventory/edit.php?id=' . (int) $row['id'])) ?>">Edit</a>
 
                                 <?php if ($canArchive): ?>
-                                    <form method="post" class="inline-form"
-                                          action="<?= e(app_url('modules/inventory/archive.php')) ?>"
-                                          data-confirm="Archive <?= e($row['sku']) ?> at <?= e($row['location_code']) ?>? The record stays stored as history.">
-                                        <?= csrf_field() ?>
-                                        <input type="hidden" name="id" value="<?= e((string) $row['id']) ?>">
-                                        <button type="submit" class="btn btn-danger btn-sm">Archive</button>
-                                    </form>
+                                    <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" 
+                                            data-bs-target="#archiveModal-<?= (int) $row['id'] ?>"
+                                            title="Archive this record">Archive</button>
                                 <?php else: ?>
-                                    <button type="button" class="btn btn-danger btn-sm" disabled
+                                    <button type="button" class="btn btn-outline-danger" disabled
                                             title="Archive requires zero on-hand stock and no active reservations.">
                                         Archive
                                     </button>
@@ -306,7 +303,37 @@ require __DIR__ . '/../../../includes/layout_header.php';
     </div>
 </section>
 
-<p class="text-small text-muted">
+<!-- Archive confirmation modals for each row -->
+<?php foreach ($records as $row):
+    if (!$canWrite || (int) $row['is_active'] !== 1) continue;
+    if ((int) $row['reserved'] !== 0 || (int) $row['on_hand'] !== 0) continue;
+?>
+<div class="modal fade" id="archiveModal-<?= (int) $row['id'] ?>" tabindex="-1" aria-labelledby="archiveLabel-<?= (int) $row['id'] ?>" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="archiveLabel-<?= (int) $row['id'] ?>">Archive inventory record?</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-3">Archive <strong><?= e($row['sku']) ?></strong> at <strong><?= e($row['location_code']) ?></strong>?</p>
+                <p class="text-muted small mb-0">The record stays stored as history and remains visible through the Archived filter.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <form method="post" class="d-inline"
+                      action="<?= e(app_url('modules/inventory/archive.php')) ?>">
+                    <?= csrf_field() ?>
+                    <input type="hidden" name="id" value="<?= e((string) $row['id']) ?>">
+                    <button type="submit" class="btn btn-danger">Archive</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+<?php endforeach; ?>
+
+<p class="text-muted small mt-3">
     Archived records are retained and remain visible through the Archived filter.
     Reserved quantities are maintained by the sales reservation process and are not editable here.
 </p>

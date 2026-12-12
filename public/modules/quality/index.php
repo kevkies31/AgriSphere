@@ -48,63 +48,83 @@ $pageStatus = 'prototype';
 require __DIR__ . '/../../../includes/layout_header.php';
 ?>
 
-<div class="section-heading">
-    <h2>Quality inspection records</h2>
-    <span class="badge badge-prototype">Interactive Prototype</span>
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">Quality inspection records</h2>
+    <span class="badge bg-warning text-dark">Interactive Prototype</span>
 </div>
-<p class="section-note">
+<p class="text-muted small">
     This interface records incoming product inspections and monitors batch expiration dates
     so quality personnel can track compliance and warehouse can avoid stocking expired stock.
     All data is fictional sample data; inspection findings are not stored. In a full system,
     batches flagged as Hold would trigger a receiving review and expiry alerts would be automated.
 </p>
 
-<div class="summary-grid">
-    <div class="summary-item">
-        <span class="summary-label">Total inspections</span>
-        <span class="summary-value"><?= e((string) $summary['total']) ?></span>
-        <span class="summary-note">Batches received</span>
+<div class="row mt-3 mb-4">
+    <div class="col-md-4 col-lg-2 mb-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <div class="text-muted small">Total inspections</div>
+                <div class="kpi-value"><?= e((string) $summary['total']) ?></div>
+                <div class="text-muted small">Batches received</div>
+            </div>
+        </div>
     </div>
-    <div class="summary-item">
-        <span class="summary-label">Passed</span>
-        <span class="summary-value"><?= e((string) $summary['pass']) ?></span>
-        <span class="summary-note">Released to stock</span>
+    <div class="col-md-4 col-lg-2 mb-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <div class="text-muted small">Passed</div>
+                <div class="kpi-value"><?= e((string) $summary['pass']) ?></div>
+                <div class="text-muted small">Released to stock</div>
+            </div>
+        </div>
     </div>
-    <div class="summary-item">
-        <span class="summary-label">On hold</span>
-        <span class="summary-value"><?= e((string) $summary['hold']) ?></span>
-        <span class="summary-note">Requires review</span>
+    <div class="col-md-4 col-lg-2 mb-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <div class="text-muted small">On hold</div>
+                <div class="kpi-value"><?= e((string) $summary['hold']) ?></div>
+                <div class="text-muted small">Requires review</div>
+            </div>
+        </div>
     </div>
-    <div class="summary-item">
-        <span class="summary-label">Expiring soon</span>
-        <span class="summary-value" style="color: var(--warning-fg);"><?= e((string) $summary['expiring']) ?></span>
-        <span class="summary-note">Within 30 days</span>
+    <div class="col-md-4 col-lg-2 mb-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <div class="text-muted small">Expiring soon</div>
+                <div class="kpi-value text-warning"><?= e((string) $summary['expiring']) ?></div>
+                <div class="text-muted small">Within 30 days</div>
+            </div>
+        </div>
     </div>
 </div>
 
-<section class="card">
+<section class="card mt-4">
     <div class="card-header">
-        <h2>Inspection records</h2>
-        <span class="text-small text-muted">With expiration and status</span>
+        <div class="d-flex justify-content-between align-items-center">
+            <h2 class="mb-0">Inspection records</h2>
+            <span class="text-muted small">With expiration and status</span>
+        </div>
     </div>
 
-    <form class="toolbar" method="get" action="<?= e(app_url('modules/quality/index.php')) ?>" data-auto-submit>
-        <div class="field">
-            <label for="status">Filter by inspection status</label>
-            <select id="status" name="status">
-                <option value="all" <?= $statusFilter === 'all' ? 'selected' : '' ?>>All batches</option>
-                <option value="Pass" <?= $statusFilter === 'Pass' ? 'selected' : '' ?>>Passed</option>
-                <option value="Hold" <?= $statusFilter === 'Hold' ? 'selected' : '' ?>>On hold</option>
-            </select>
-        </div>
-        <div class="actions">
-            <button type="submit" class="btn btn-secondary">Apply filter</button>
-            <a class="btn btn-secondary" href="<?= e(app_url('modules/quality/index.php')) ?>">Reset</a>
-        </div>
-    </form>
+    <div class="card-body">
+        <form method="get" action="<?= e(app_url('modules/quality/index.php')) ?>" data-auto-submit class="row g-3 mb-3">
+            <div class="col-md-4">
+                <label for="status" class="form-label">Filter by inspection status</label>
+                <select id="status" name="status" class="form-select form-select-sm">
+                    <option value="all" <?= $statusFilter === 'all' ? 'selected' : '' ?>>All batches</option>
+                    <option value="Pass" <?= $statusFilter === 'Pass' ? 'selected' : '' ?>>Passed</option>
+                    <option value="Hold" <?= $statusFilter === 'Hold' ? 'selected' : '' ?>>On hold</option>
+                </select>
+            </div>
+            <div class="col-md-8 d-flex align-items-end gap-2">
+                <button type="submit" class="btn btn-sm btn-secondary">Apply filter</button>
+                <a class="btn btn-sm btn-outline-secondary" href="<?= e(app_url('modules/quality/index.php')) ?>">Reset</a>
+            </div>
+        </form>
+    </div>
 
-    <div class="table-wrap">
-        <table class="data-table">
+    <div class="table-responsive">
+        <table class="table table-striped table-hover align-middle">
             <thead>
                 <tr>
                     <th>Inspection ID</th>
@@ -119,13 +139,13 @@ require __DIR__ . '/../../../includes/layout_header.php';
             </thead>
             <tbody>
             <?php if ($filtered === []): ?>
-                <tr><td colspan="8" class="empty-state">No batches match the selected filter.</td></tr>
+                <tr><td colspan="8" class="text-center text-muted py-4">No batches match the selected filter.</td></tr>
             <?php endif; ?>
 
             <?php foreach ($filtered as $inspection):
                 $expiryTime = strtotime($inspection['expiry']);
                 $isExpiring = $expiryTime <= $expiringThreshold && $expiryTime > $today;
-                $expiryClass = $isExpiring ? 'style="color: var(--warning-fg);"' : '';
+                $expiryClass = $isExpiring ? 'text-warning' : '';
             ?>
                 <tr>
                     <td><strong><?= e($inspection['id']) ?></strong></td>
@@ -133,10 +153,10 @@ require __DIR__ . '/../../../includes/layout_header.php';
                     <td><?= e($inspection['batch']) ?></td>
                     <td class="num"><?= e((string) $inspection['quantity']) ?></td>
                     <td><?= e($inspection['received']) ?></td>
-                    <td <?= $expiryClass ?>>
+                    <td class="<?= $expiryClass ?>">
                         <strong><?= e($inspection['expiry']) ?></strong>
                         <?php if ($isExpiring): ?>
-                            <span class="badge badge-pending">Expiring soon</span>
+                            <span class="badge bg-warning text-dark ms-2">Expiring soon</span>
                         <?php endif; ?>
                     </td>
                     <td><?= prototype_status_badge((string) $inspection['status']) ?></td>
@@ -148,23 +168,23 @@ require __DIR__ . '/../../../includes/layout_header.php';
     </div>
 </section>
 
-<section class="card">
+<section class="card mt-4">
     <div class="card-header">
-        <h2>Inspection workflow</h2>
+        <h2 class="mb-0">Inspection workflow</h2>
     </div>
     <div class="card-body">
-        <ol class="workflow-list">
-            <li><strong>Receive batch:</strong> Incoming products are logged with batch number, quantity and expected shelf life.</li>
-            <li><strong>Inspect:</strong> Quality inspector visually checks for defects, packaging and functionality.</li>
-            <li><strong>Test:</strong> Samples are tested against specifications; filters, seals and electrical items are checked.</li>
-            <li><strong>Record:</strong> Findings are recorded with Pass, Hold or Reject status.</li>
-            <li><strong>Release or quarantine:</strong> Passed batches move to inventory; held batches stay in quarantine pending review.</li>
+        <ol class="ms-3">
+            <li class="mb-2"><strong>Receive batch:</strong> Incoming products are logged with batch number, quantity and expected shelf life.</li>
+            <li class="mb-2"><strong>Inspect:</strong> Quality inspector visually checks for defects, packaging and functionality.</li>
+            <li class="mb-2"><strong>Test:</strong> Samples are tested against specifications; filters, seals and electrical items are checked.</li>
+            <li class="mb-2"><strong>Record:</strong> Findings are recorded with Pass, Hold or Reject status.</li>
+            <li class="mb-2"><strong>Release or quarantine:</strong> Passed batches move to inventory; held batches stay in quarantine pending review.</li>
             <li><strong>Monitor expiry:</strong> Batches approaching expiration are flagged for first-out rotation.</li>
         </ol>
     </div>
 </section>
 
-<p class="text-small text-muted">
+<p class="text-muted small mt-3">
     This interface displays inspection records and expiration dates only. Recording new inspections,
     updating batch status and creating quality complaints are not available here. In a full system,
     batches flagged Hold would automatically prevent stocking and expiry alerts would trigger stock

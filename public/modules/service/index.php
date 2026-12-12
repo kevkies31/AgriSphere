@@ -46,64 +46,84 @@ $pageStatus = 'prototype';
 require __DIR__ . '/../../../includes/layout_header.php';
 ?>
 
-<div class="section-heading">
-    <h2>Service request tracking</h2>
-    <span class="badge badge-prototype">Interactive Prototype</span>
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">Service request tracking</h2>
+    <span class="badge bg-warning text-dark">Interactive Prototype</span>
 </div>
-<p class="section-note">
+<p class="text-muted small">
     This interface centralises repair requests and warranty information so customer service,
     field technicians and branches work from one ticket. All data is fictional sample data;
     ticket status updates and assignments are not recorded. In a full system, technician
     schedules would integrate with field service and warranty would be verified automatically.
 </p>
 
-<div class="summary-grid">
-    <div class="summary-item">
-        <span class="summary-label">Total requests</span>
-        <span class="summary-value"><?= e((string) $summary['total']) ?></span>
-        <span class="summary-note">All tickets</span>
+<div class="row mt-3 mb-4">
+    <div class="col-md-4 col-lg-2 mb-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <div class="text-muted small">Total requests</div>
+                <div class="kpi-value"><?= e((string) $summary['total']) ?></div>
+                <div class="text-muted small">All tickets</div>
+            </div>
+        </div>
     </div>
-    <div class="summary-item">
-        <span class="summary-label">Received</span>
-        <span class="summary-value"><?= e((string) $summary['received']) ?></span>
-        <span class="summary-note">Awaiting assignment</span>
+    <div class="col-md-4 col-lg-2 mb-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <div class="text-muted small">Received</div>
+                <div class="kpi-value"><?= e((string) $summary['received']) ?></div>
+                <div class="text-muted small">Awaiting assignment</div>
+            </div>
+        </div>
     </div>
-    <div class="summary-item">
-        <span class="summary-label">In progress</span>
-        <span class="summary-value"><?= e((string) $summary['in_progress']) ?></span>
-        <span class="summary-note">Assigned to technicians</span>
+    <div class="col-md-4 col-lg-2 mb-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <div class="text-muted small">In progress</div>
+                <div class="kpi-value"><?= e((string) $summary['in_progress']) ?></div>
+                <div class="text-muted small">Assigned to technicians</div>
+            </div>
+        </div>
     </div>
-    <div class="summary-item">
-        <span class="summary-label">Resolved</span>
-        <span class="summary-value"><?= e((string) $summary['resolved']) ?></span>
-        <span class="summary-note">Completed</span>
+    <div class="col-md-4 col-lg-2 mb-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <div class="text-muted small">Resolved</div>
+                <div class="kpi-value"><?= e((string) $summary['resolved']) ?></div>
+                <div class="text-muted small">Completed</div>
+            </div>
+        </div>
     </div>
 </div>
 
-<section class="card">
+<section class="card mt-4">
     <div class="card-header">
-        <h2>Service requests</h2>
-        <span class="text-small text-muted">With warranty and technician status</span>
+        <div class="d-flex justify-content-between align-items-center">
+            <h2 class="mb-0">Service requests</h2>
+            <span class="text-muted small">With warranty and technician status</span>
+        </div>
     </div>
 
-    <form class="toolbar" method="get" action="<?= e(app_url('modules/service/index.php')) ?>" data-auto-submit>
-        <div class="field">
-            <label for="status">Filter by status</label>
-            <select id="status" name="status">
-                <option value="all" <?= $statusFilter === 'all' ? 'selected' : '' ?>>All requests</option>
-                <option value="Received" <?= $statusFilter === 'Received' ? 'selected' : '' ?>>Received</option>
-                <option value="In Progress" <?= $statusFilter === 'In Progress' ? 'selected' : '' ?>>In Progress</option>
-                <option value="Resolved" <?= $statusFilter === 'Resolved' ? 'selected' : '' ?>>Resolved</option>
-            </select>
-        </div>
-        <div class="actions">
-            <button type="submit" class="btn btn-secondary">Apply filter</button>
-            <a class="btn btn-secondary" href="<?= e(app_url('modules/service/index.php')) ?>">Reset</a>
-        </div>
-    </form>
+    <div class="card-body">
+        <form method="get" action="<?= e(app_url('modules/service/index.php')) ?>" data-auto-submit class="row g-3 mb-3">
+            <div class="col-md-4">
+                <label for="status" class="form-label">Filter by status</label>
+                <select id="status" name="status" class="form-select form-select-sm">
+                    <option value="all" <?= $statusFilter === 'all' ? 'selected' : '' ?>>All requests</option>
+                    <option value="Received" <?= $statusFilter === 'Received' ? 'selected' : '' ?>>Received</option>
+                    <option value="In Progress" <?= $statusFilter === 'In Progress' ? 'selected' : '' ?>>In Progress</option>
+                    <option value="Resolved" <?= $statusFilter === 'Resolved' ? 'selected' : '' ?>>Resolved</option>
+                </select>
+            </div>
+            <div class="col-md-8 d-flex align-items-end gap-2">
+                <button type="submit" class="btn btn-sm btn-secondary">Apply filter</button>
+                <a class="btn btn-sm btn-outline-secondary" href="<?= e(app_url('modules/service/index.php')) ?>">Reset</a>
+            </div>
+        </form>
+    </div>
 
-    <div class="table-wrap">
-        <table class="data-table">
+    <div class="table-responsive">
+        <table class="table table-striped table-hover align-middle">
             <thead>
                 <tr>
                     <th>Ticket ID</th>
@@ -117,14 +137,14 @@ require __DIR__ . '/../../../includes/layout_header.php';
             </thead>
             <tbody>
             <?php if ($filtered === []): ?>
-                <tr><td colspan="7" class="empty-state">No requests match the selected filter.</td></tr>
+                <tr><td colspan="7" class="text-center text-muted py-4">No requests match the selected filter.</td></tr>
             <?php endif; ?>
 
             <?php foreach ($filtered as $request):
                 $warrantyClass = match ($request['warranty_check']) {
-                    'Valid' => 'badge-active',
-                    'Expired' => 'badge-cancelled',
-                    default => 'badge-pending',
+                    'Valid' => 'bg-success',
+                    'Expired' => 'bg-danger',
+                    default => 'bg-warning text-dark',
                 };
                 $techText = $request['assigned_to'] !== null ? e($request['assigned_to']) : '<span class="text-muted">Unassigned</span>';
             ?>
@@ -133,7 +153,7 @@ require __DIR__ . '/../../../includes/layout_header.php';
                     <td><?= e($request['customer']) ?></td>
                     <td>
                         <?= e($request['equipment']) ?>
-                        <span class="text-small text-muted block">Ref: <?= e($request['purchase_ref']) ?></span>
+                        <div class="small text-muted">Ref: <?= e($request['purchase_ref']) ?></div>
                     </td>
                     <td><?= e($request['issue']) ?></td>
                     <td><span class="badge <?= $warrantyClass ?>"><?= e($request['warranty_check']) ?></span></td>
@@ -146,22 +166,22 @@ require __DIR__ . '/../../../includes/layout_header.php';
     </div>
 </section>
 
-<section class="card">
+<section class="card mt-4">
     <div class="card-header">
-        <h2>Service workflow</h2>
+        <h2 class="mb-0">Service workflow</h2>
     </div>
     <div class="card-body">
-        <ol class="workflow-list">
-            <li><strong>Customer reports issue:</strong> Repair request received with equipment and purchase reference for warranty check.</li>
-            <li><strong>Warranty verification:</strong> Purchase date is checked against equipment warranty period.</li>
-            <li><strong>Technician assignment:</strong> A qualified technician is selected based on skills and availability.</li>
-            <li><strong>Field service:</strong> Technician travels to customer, diagnoses and repairs equipment.</li>
+        <ol class="ms-3">
+            <li class="mb-2"><strong>Customer reports issue:</strong> Repair request received with equipment and purchase reference for warranty check.</li>
+            <li class="mb-2"><strong>Warranty verification:</strong> Purchase date is checked against equipment warranty period.</li>
+            <li class="mb-2"><strong>Technician assignment:</strong> A qualified technician is selected based on skills and availability.</li>
+            <li class="mb-2"><strong>Field service:</strong> Technician travels to customer, diagnoses and repairs equipment.</li>
             <li><strong>Resolution:</strong> Ticket is closed with repair notes and costs recorded (not shown here).</li>
         </ol>
     </div>
 </section>
 
-<p class="text-small text-muted">
+<p class="text-muted small mt-3">
     This interface displays requests and warranty status only. Ticket status updates, technician
     assignment and warranty decisions are simulated. In a full system, warranty would be verified
     against a purchase database and technician scheduling would prevent double-booking.

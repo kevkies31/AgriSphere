@@ -99,40 +99,41 @@ require __DIR__ . '/../../includes/layout_header.php';
 ?>
 
 <section class="card" style="max-width: 640px;">
-    <div class="card-header">
-        <h2>New user account</h2>
-        <a class="btn btn-secondary btn-sm" href="<?= e(app_url('admin/users.php')) ?>">Back to accounts</a>
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h2 class="mb-0">New user account</h2>
+        <a class="btn btn-outline-secondary btn-sm" href="<?= e(app_url('admin/users.php')) ?>">Back to accounts</a>
     </div>
 
     <div class="card-body">
         <?php if ($errors !== []): ?>
-            <div class="notice notice-error" role="alert">
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
                 <?php foreach ($errors as $error): ?>
-                    <p><?= e($error) ?></p>
+                    <p class="mb-2"><?= e($error) ?></p>
                 <?php endforeach; ?>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
             </div>
         <?php endif; ?>
 
         <form method="post" action="<?= e(app_url('admin/user_create.php')) ?>" data-validate>
             <?= csrf_field() ?>
 
-            <div class="field">
-                <label for="username">Username</label>
-                <input type="text" id="username" name="username" maxlength="50"
+            <div class="mb-3">
+                <label for="username" class="form-label">Username</label>
+                <input type="text" id="username" name="username" class="form-control" maxlength="50"
                        value="<?= e($input['username']) ?>" required
                        pattern="[A-Za-z0-9._-]{3,50}"
                        title="3-50 characters: letters, digits, dot, underscore or hyphen">
             </div>
 
-            <div class="field">
-                <label for="full_name">Full name</label>
-                <input type="text" id="full_name" name="full_name" maxlength="100"
+            <div class="mb-3">
+                <label for="full_name" class="form-label">Full name</label>
+                <input type="text" id="full_name" name="full_name" class="form-control" maxlength="100"
                        value="<?= e($input['full_name']) ?>" required minlength="2">
             </div>
 
-            <div class="field">
-                <label for="role_id">Role</label>
-                <select id="role_id" name="role_id" required>
+            <div class="mb-3">
+                <label for="role_id" class="form-label">Role</label>
+                <select id="role_id" name="role_id" class="form-select" required>
                     <option value="">Select a role</option>
                     <?php foreach ($roles as $role): ?>
                         <option value="<?= e((string) $role['id']) ?>"
@@ -143,20 +144,20 @@ require __DIR__ . '/../../includes/layout_header.php';
                 </select>
             </div>
 
-            <div class="field">
-                <label for="password">Password</label>
-                <input type="password" id="password" name="password" required minlength="8"
+            <div class="mb-3">
+                <label for="password" class="form-label">Password</label>
+                <input type="password" id="password" name="password" class="form-control" required minlength="8"
                        autocomplete="new-password">
-                <span class="text-small text-muted">Minimum 8 characters, with at least one letter and one digit.</span>
+                <small class="text-muted d-block mt-2">Minimum 8 characters, with at least one letter and one digit.</small>
             </div>
 
-            <div class="field">
-                <label for="password_confirm">Confirm password</label>
-                <input type="password" id="password_confirm" name="password_confirm" required minlength="8"
+            <div class="mb-3">
+                <label for="password_confirm" class="form-label">Confirm password</label>
+                <input type="password" id="password_confirm" name="password_confirm" class="form-control" required minlength="8"
                        autocomplete="new-password">
             </div>
 
-            <div class="actions">
+            <div class="d-flex gap-2">
                 <button type="submit" class="btn btn-primary">Create account</button>
                 <a class="btn btn-secondary" href="<?= e(app_url('admin/users.php')) ?>">Cancel</a>
             </div>

@@ -27,24 +27,28 @@ require __DIR__ . '/../../includes/layout_header.php';
 ?>
 
 <section class="card">
-    <div class="card-header">
-        <h2>System accounts</h2>
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h2 class="mb-0">System accounts</h2>
         <a class="btn btn-primary btn-sm" href="<?= e(app_url('admin/user_create.php')) ?>">Create account</a>
     </div>
 
-    <div class="toolbar">
-        <div class="field">
-            <label for="account-search">Search accounts</label>
-            <input type="search" id="account-search" placeholder="Username, name or role"
-                   data-table-search="#accounts-table" data-row-count="#account-count">
+    <div class="card-body">
+        <div class="row g-3 mb-3">
+            <div class="col-md-6">
+                <label for="account-search" class="form-label">Search accounts</label>
+                <input type="search" id="account-search" class="form-control form-control-sm" placeholder="Username, name or role"
+                       data-table-search="#accounts-table" data-row-count="#account-count">
+            </div>
+            <div class="col-md-6">
+                <p class="text-muted small mt-4">
+                    <span id="account-count"><?= count($accounts) ?></span> account(s) listed.
+                </p>
+            </div>
         </div>
-        <p class="text-small text-muted">
-            <span id="account-count"><?= count($accounts) ?></span> account(s) listed.
-        </p>
     </div>
 
-    <div class="table-wrap">
-        <table class="data-table" id="accounts-table">
+    <div class="table-responsive">
+        <table class="table table-striped table-hover align-middle" id="accounts-table">
             <thead>
                 <tr>
                     <th>ID</th>
@@ -65,25 +69,21 @@ require __DIR__ . '/../../includes/layout_header.php';
                     <td><?= e($account['role_name']) ?></td>
                     <td>
                         <?php if ((int) $account['is_active'] === 1): ?>
-                            <span class="badge badge-active">Active</span>
+                            <span class="badge bg-success">Active</span>
                         <?php else: ?>
-                            <span class="badge badge-cancelled">Inactive</span>
+                            <span class="badge bg-danger">Inactive</span>
                         <?php endif; ?>
                     </td>
-                    <td class="text-small"><?= e(substr((string) $account['created_at'], 0, 10)) ?></td>
+                    <td class="small"><?= e(substr((string) $account['created_at'], 0, 10)) ?></td>
                     <td>
                         <?php if ((int) $account['id'] === $currentUser['id']): ?>
-                            <span class="text-small text-muted">Current account</span>
+                            <span class="text-muted small">Current account</span>
                         <?php else: ?>
-                            <form method="post"
-                                  action="<?= e(app_url('admin/user_status.php')) ?>"
-                                  data-confirm="<?= (int) $account['is_active'] === 1 ? 'Deactivate this account?' : 'Restore this account?' ?>">
-                                <?= csrf_field() ?>
-                                <input type="hidden" name="user_id" value="<?= e((string) $account['id']) ?>">
-                                <button type="submit" class="btn btn-sm <?= (int) $account['is_active'] === 1 ? 'btn-danger' : 'btn-secondary' ?>">
-                                    <?= (int) $account['is_active'] === 1 ? 'Deactivate' : 'Restore' ?>
-                                </button>
-                            </form>
+                            <button type="button" class="btn btn-sm <?= (int) $account['is_active'] === 1 ? 'btn-danger' : 'btn-secondary' ?>"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#statusModal<?= e((string) $account['id']) ?>">
+                                <?= (int) $account['is_active'] === 1 ? 'Deactivate' : 'Restore' ?>
+                            </button>
                         <?php endif; ?>
                     </td>
                 </tr>
@@ -93,7 +93,44 @@ require __DIR__ . '/../../includes/layout_header.php';
     </div>
 </section>
 
-<p class="text-small text-muted">
+<!-- Status change modals -->
+<?php foreach ($accounts as $account): ?>
+    <?php if ((int) $account['id'] !== $currentUser['id']): ?>
+    <div class="modal fade" id="statusModal<?= e((string) $account['id']) ?>" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-sm">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <?= (int) $account['is_active'] === 1 ? 'Deactivate' : 'Restore' ?>
+                        <?= e($account['username']) ?>?
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <?php if ((int) $account['is_active'] === 1): ?>
+                        <p>Deactivating this account will block sign-in immediately.</p>
+                    <?php else: ?>
+                        <p>Restoring this account will allow sign-in.</p>
+                    <?php endif; ?>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                    <form method="post" class="d-inline"
+                          action="<?= e(app_url('admin/user_status.php')) ?>">
+                        <?= csrf_field() ?>
+                        <input type="hidden" name="user_id" value="<?= e((string) $account['id']) ?>">
+                        <button type="submit" class="btn btn-sm <?= (int) $account['is_active'] === 1 ? 'btn-danger' : 'btn-secondary' ?>">
+                            <?= (int) $account['is_active'] === 1 ? 'Deactivate' : 'Restore' ?>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    <?php endif; ?>
+<?php endforeach; ?>
+
+<p class="text-muted small mt-3">
     Accounts are created only by an administrator. There is no public registration.
     Deactivating an account blocks sign-in immediately.
 </p>
