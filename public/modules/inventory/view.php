@@ -65,11 +65,6 @@ require __DIR__ . '/../../../includes/layout_header.php';
         <button type="button" class="btn btn-danger btn-sm" data-bs-toggle="modal" data-bs-target="#archiveModal">
             Archive record
         </button>
-    <?php elseif ($canWrite && $isActive): ?>
-        <button type="button" class="btn btn-danger btn-sm" disabled
-                title="Archive requires zero on-hand stock and no active reservations.">
-            Archive record
-        </button>
     <?php endif; ?>
 </div>
 

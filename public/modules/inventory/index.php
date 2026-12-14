@@ -287,11 +287,6 @@ require __DIR__ . '/../../../includes/layout_header.php';
                                     <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" 
                                             data-bs-target="#archiveModal-<?= (int) $row['id'] ?>"
                                             title="Archive this record">Archive</button>
-                                <?php else: ?>
-                                    <button type="button" class="btn btn-outline-danger" disabled
-                                            title="Archive requires zero on-hand stock and no active reservations.">
-                                        Archive
-                                    </button>
                                 <?php endif; ?>
                             <?php endif; ?>
                         </div>
