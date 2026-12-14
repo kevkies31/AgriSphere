@@ -43,6 +43,16 @@ C:\xampp\mysql\bin\mysql.exe -u root < database\seed.sql
 
 The demonstration seed must not be imported over records that must be kept. It inserts fixed identifiers and fails with duplicate-key errors instead of overwriting data.
 
+### Upgrading an existing installation
+
+If the database was created before the local forgot-password feature was added, run the migration once:
+
+```
+C:\xampp\mysql\bin\mysql.exe -u root < database\migration_password_reset.sql
+```
+
+It adds `users.email` and creates `password_resets`. Existing accounts receive a fictional address built from their username, for example `admin@agrisphere.local`. A fresh schema import already includes both objects, so the migration is not needed then.
+
 ## Demonstration accounts
 
 **Local development only.** Fictional accounts. Never reuse these credentials outside this machine.
@@ -60,6 +70,20 @@ The demonstration seed must not be imported over records that must be kept. It i
 | `manager1` | Management | `AgriSphere#2026` |
 
 The database stores only bcrypt cost-12 digests in `users.password_hash`. Passwords are never stored as plaintext.
+
+Seeded accounts use fictional addresses in the form `<username>@agrisphere.local`, for example `admin@agrisphere.local`, for the local forgot-password flow. These are placeholders, not real mailboxes.
+
+### Updating seeded email addresses
+
+No real address is invented or replaced automatically. An Administrator can open `admin/users.php`, choose **Edit email** on an account and save a real address. Only `users.email` changes; the username, role, account status and password hash stay the same. Duplicate addresses are rejected by the application and by the `uq_users_email` unique key.
+
+For a manual database update, review and edit `database/update_user_emails.sql`. It includes the current-account listing, a duplicate check and one commented `UPDATE` per seeded username. Replace each placeholder with a real address you own before enabling the statement. Run it with:
+
+```
+C:\xampp\mysql\bin\mysql.exe -u root < database\update_user_emails.sql
+```
+
+Do not run all statements with the same address: the unique key accepts one account per address.
 
 ## Security decisions (Phase 2)
 
@@ -96,6 +120,8 @@ Seeded reservation counters match seeded reservations:
 |---|---|
 | `http://localhost/AgriSphere/public/` | Sign-in page |
 | `http://localhost/AgriSphere/public/dashboard.php` | Dashboard after sign-in, otherwise redirects to sign-in |
+| `http://localhost/AgriSphere/public/forgot_password.php` | Request a local password reset link |
+| `http://localhost/AgriSphere/public/reset_password.php?token=…` | Choose a new password (valid, unused token only) |
 | `http://localhost/AgriSphere/public/admin/users.php` | Administrator only; other roles get HTTP 403 |
 | `http://localhost/AgriSphere/config/config.local.php` | 403 |
 | `http://localhost/AgriSphere/database/schema.sql` | 403 |
@@ -110,6 +136,8 @@ Seeded reservation counters match seeded reservations:
 - Unauthorized role access returns HTTP 403 with a styled denial page.
 - Account creation and activation changes are limited to the Administrator role.
 - Passwords require at least 8 characters with a letter and a digit, and are stored with bcrypt cost 12.
+- Password fields on the sign-in, reset-password and administrator account-creation forms include an accessible show/hide button. Changing visibility does not change the submitted value or any validation rule.
+- **Forgot password (local):** the sign-in page links to a request form. A 64-character token from `random_bytes(32)` is stored only as a SHA-256 hash, expires after 30 minutes and is consumed on use. No email is sent. Set `app.password_reset_display_link` to `true` in `config/config.local.php` to show the generated reset URL for development. Keep it `false` outside this machine so tokens are never displayed.
 - Test accounts created during Phase 3 verification (`qa_tester`, `qa_test_*`) are fictional.
 
 ## Phase status
@@ -131,6 +159,7 @@ Seeded reservation counters match seeded reservations:
 ### Live (database-backed)
 
 - **Authentication (F-001):** Account creation, login, logout, session regeneration, role-based access control, CSRF protection.
+- **Local password reset:** Email request, hashed single-use token, 30-minute expiry, development reset-link display, password change with bcrypt.
 - **Dashboard (F-002):** Live inventory and order statistics; baseline case-study figures (780 monthly peak-season orders, 96 pending fulfillment orders) separated with disclaimer.
 - **Navigation (F-003):** Eight module pages with role-based filtering; active state tracking; responsive sidebar.
 - **Inventory Management (FR-005, FR-006):** Create, read, update, archive; search and filters; stock movement audit trail; reserved protection; authorization guards; CSRF protection.
@@ -155,6 +184,7 @@ Seeded reservation counters match seeded reservations:
 | 6 | TC-601–TC-622 (22) | 22/22 PASS | test_log_phase6.md |
 | 7 | TC-701–TC-717 (17) | 17/17 PASS | test_log_phase7.md |
 | 8 | Readiness & integration | 12/12 PASS | test_log_phase8.md |
+| Forgot password | FP-01–FP-42 plus 3 display checks (45) | 45/45 PASS | test_log_password_reset.md |
 | **Total automated tests** | **89** | **89/89 PASS** | Phase 3–7 logs |
 | **Total readiness checks** | **12** | **12/12 PASS** | Phase 8 log |
 | **Total reported validations** | **101** | 89 + 12 | Complete evidence |

@@ -178,7 +178,9 @@
                     var note = document.createElement('span');
                     note.className = 'field-error text-small text-danger';
                     note.textContent = field.validationMessage;
-                    field.insertAdjacentElement('afterend', note);
+
+                    var anchor = field.closest('.password-field') || field;
+                    anchor.insertAdjacentElement('afterend', note);
                 });
             });
         });
@@ -638,6 +640,46 @@
     }
 
     /**
+     * Show or hide a password field without changing its value or name.
+     * Usage: <button type="button" data-password-toggle="password" ...>
+     * The button toggles the input type and its accessible label.
+     */
+    function initPasswordToggles() {
+        var toggles = document.querySelectorAll('[data-password-toggle]');
+
+        toggles.forEach(function (toggle) {
+            var input = document.getElementById(toggle.getAttribute('data-password-toggle'));
+
+            if (!input || (input.type !== 'password' && input.type !== 'text')) {
+                return;
+            }
+
+            var showIcon = toggle.querySelector('.password-icon-show');
+            var hideIcon = toggle.querySelector('.password-icon-hide');
+
+            function render(revealed) {
+                input.type = revealed ? 'text' : 'password';
+                toggle.setAttribute('aria-pressed', revealed ? 'true' : 'false');
+                toggle.setAttribute('aria-label', revealed ? 'Hide password' : 'Show password');
+                toggle.setAttribute('title', revealed ? 'Hide password' : 'Show password');
+
+                if (showIcon) {
+                    showIcon.toggleAttribute('hidden', revealed);
+                }
+
+                if (hideIcon) {
+                    hideIcon.toggleAttribute('hidden', !revealed);
+                }
+            }
+
+            toggle.addEventListener('click', function () {
+                render(input.type === 'password');
+                input.focus();
+            });
+        });
+    }
+
+    /**
      * Responsive sidebar: open, close, backdrop, Escape key, link click.
      */
     function initSidebar() {
@@ -702,6 +744,7 @@
     document.addEventListener('DOMContentLoaded', function () {
         initSidebar();
         initConfirmations();
+        initPasswordToggles();
         initTableSearch();
         initQuantityFeedback();
         initFormValidation();

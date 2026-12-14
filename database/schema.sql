@@ -43,23 +43,48 @@ CREATE TABLE roles (
 -- 2. users
 -- Accounts are created by an administrator only. No public registration.
 -- password_hash stores a password_hash() digest; plaintext is never saved.
+-- email supports the local forgot-password flow. NULL is allowed for
+-- legacy rows, but every seeded account has a fictional address.
 -- ---------------------------------------------------------------------
 CREATE TABLE users (
     id             INT UNSIGNED     NOT NULL AUTO_INCREMENT,
     username       VARCHAR(50)      NOT NULL,
     password_hash  VARCHAR(255)     NOT NULL,
     full_name      VARCHAR(100)     NOT NULL,
+    email          VARCHAR(150)     DEFAULT NULL,
     role_id        TINYINT UNSIGNED NOT NULL,
     is_active      TINYINT(1)       NOT NULL DEFAULT 1,
     created_at     TIMESTAMP        NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at     TIMESTAMP        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     PRIMARY KEY (id),
     UNIQUE KEY uq_users_username (username),
+    UNIQUE KEY uq_users_email (email),
     KEY ix_users_role (role_id),
     CONSTRAINT fk_users_role
         FOREIGN KEY (role_id) REFERENCES roles (id)
         ON UPDATE CASCADE ON DELETE RESTRICT,
     CONSTRAINT ck_users_is_active CHECK (is_active IN (0, 1))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ---------------------------------------------------------------------
+-- 2a. password_resets
+-- Local forgot-password tokens. Only a SHA-256 hash of the token is
+-- stored. expires_at and used_at are UTC values so expiry checks do not
+-- depend on the PHP or MariaDB session time zone.
+-- ---------------------------------------------------------------------
+CREATE TABLE password_resets (
+    id            INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    user_id       INT UNSIGNED NOT NULL,
+    token_hash    CHAR(64)     NOT NULL,
+    expires_at    DATETIME     NOT NULL,
+    used_at       DATETIME     DEFAULT NULL,
+    requested_at  TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    UNIQUE KEY uq_password_resets_token (token_hash),
+    KEY ix_password_resets_user (user_id, expires_at),
+    CONSTRAINT fk_password_resets_user
+        FOREIGN KEY (user_id) REFERENCES users (id)
+        ON UPDATE CASCADE ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------------

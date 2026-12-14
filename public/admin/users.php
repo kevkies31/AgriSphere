@@ -12,11 +12,19 @@ require_once __DIR__ . '/../../includes/auth.php';
 $currentUser = require_role(['Administrator']);
 
 $accounts = db()->query(
-    'SELECT u.id, u.username, u.full_name, u.is_active, u.created_at, r.name AS role_name
+    'SELECT u.id, u.username, u.full_name, u.email, u.is_active, u.created_at, r.name AS role_name
        FROM users u
        INNER JOIN roles r ON r.id = u.role_id
       ORDER BY u.id'
 )->fetchAll();
+
+$placeholderEmails = 0;
+
+foreach ($accounts as $account) {
+    if ($account['email'] !== null && str_ends_with((string) $account['email'], '@agrisphere.local')) {
+        $placeholderEmails++;
+    }
+}
 
 $pageTitle    = 'Users & Roles';
 $pageSubtitle = 'Administrator-controlled accounts';
@@ -36,7 +44,7 @@ require __DIR__ . '/../../includes/layout_header.php';
         <div class="row g-3 mb-3">
             <div class="col-md-6">
                 <label for="account-search" class="form-label">Search accounts</label>
-                <input type="search" id="account-search" class="form-control form-control-sm" placeholder="Username, name or role"
+                <input type="search" id="account-search" class="form-control form-control-sm" placeholder="Username, name, email or role"
                        data-table-search="#accounts-table" data-row-count="#account-count">
             </div>
             <div class="col-md-6">
@@ -45,6 +53,15 @@ require __DIR__ . '/../../includes/layout_header.php';
                 </p>
             </div>
         </div>
+
+        <?php if ($placeholderEmails > 0): ?>
+            <div class="alert alert-info" role="note">
+                <?= e((string) $placeholderEmails) ?> seeded account(s) still use an
+                <code>@agrisphere.local</code> placeholder address. Use <strong>Edit email</strong>
+                to store a real address for the local forgot-password flow. No address is invented
+                automatically.
+            </div>
+        <?php endif; ?>
     </div>
 
     <div class="table-responsive">
@@ -54,6 +71,7 @@ require __DIR__ . '/../../includes/layout_header.php';
                     <th>ID</th>
                     <th>Username</th>
                     <th>Full name</th>
+                    <th>Email</th>
                     <th>Role</th>
                     <th>Status</th>
                     <th>Created</th>
@@ -66,6 +84,7 @@ require __DIR__ . '/../../includes/layout_header.php';
                     <td class="num"><?= e((string) $account['id']) ?></td>
                     <td><?= e($account['username']) ?></td>
                     <td><?= e($account['full_name']) ?></td>
+                    <td class="small"><?= e($account['email'] ?? 'Not set') ?></td>
                     <td><?= e($account['role_name']) ?></td>
                     <td>
                         <?php if ((int) $account['is_active'] === 1): ?>
@@ -76,15 +95,22 @@ require __DIR__ . '/../../includes/layout_header.php';
                     </td>
                     <td class="small"><?= e(substr((string) $account['created_at'], 0, 10)) ?></td>
                     <td>
-                        <?php if ((int) $account['id'] === $currentUser['id']): ?>
-                            <span class="text-muted small">Current account</span>
-                        <?php else: ?>
-                            <button type="button" class="btn btn-sm <?= (int) $account['is_active'] === 1 ? 'btn-danger' : 'btn-secondary' ?>"
+                        <div class="d-flex flex-wrap gap-1">
+                            <button type="button" class="btn btn-sm btn-outline-secondary"
                                     data-bs-toggle="modal"
-                                    data-bs-target="#statusModal<?= e((string) $account['id']) ?>">
-                                <?= (int) $account['is_active'] === 1 ? 'Deactivate' : 'Restore' ?>
+                                    data-bs-target="#emailModal<?= e((string) $account['id']) ?>">
+                                Edit email
                             </button>
-                        <?php endif; ?>
+                            <?php if ((int) $account['id'] === $currentUser['id']): ?>
+                                <span class="text-muted small align-self-center">Current account</span>
+                            <?php else: ?>
+                                <button type="button" class="btn btn-sm <?= (int) $account['is_active'] === 1 ? 'btn-danger' : 'btn-secondary' ?>"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#statusModal<?= e((string) $account['id']) ?>">
+                                    <?= (int) $account['is_active'] === 1 ? 'Deactivate' : 'Restore' ?>
+                                </button>
+                            <?php endif; ?>
+                        </div>
                     </td>
                 </tr>
             <?php endforeach; ?>
@@ -128,6 +154,41 @@ require __DIR__ . '/../../includes/layout_header.php';
         </div>
     </div>
     <?php endif; ?>
+<?php endforeach; ?>
+
+<!-- Email change modals -->
+<?php foreach ($accounts as $account): ?>
+    <div class="modal fade" id="emailModal<?= e((string) $account['id']) ?>" tabindex="-1"
+         aria-labelledby="emailModalLabel<?= e((string) $account['id']) ?>" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <form method="post" action="<?= e(app_url('admin/user_email.php')) ?>">
+                    <?= csrf_field() ?>
+                    <input type="hidden" name="user_id" value="<?= e((string) $account['id']) ?>">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="emailModalLabel<?= e((string) $account['id']) ?>">
+                            Edit email for <?= e($account['username']) ?>
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <label for="email<?= e((string) $account['id']) ?>" class="form-label">Email address</label>
+                        <input type="email" id="email<?= e((string) $account['id']) ?>" name="email"
+                               class="form-control" maxlength="150" required autocomplete="email"
+                               value="<?= e($account['email'] ?? '') ?>">
+                        <small class="text-muted d-block mt-2">
+                            Only the email address changes. Username, role, account status and password stay the same.
+                            The address must not already belong to another account.
+                        </small>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary btn-sm">Save email</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
 <?php endforeach; ?>
 
 <p class="text-muted small mt-3">

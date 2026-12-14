@@ -330,6 +330,52 @@ a:hover {
   color: var(--agri-danger);
 }
 
+/* Password field with show/hide control */
+
+.password-field {
+  position: relative;
+}
+
+.password-field .form-control {
+  padding-right: 2.75rem;
+}
+
+.password-toggle {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 0 0.375rem 0.375rem 0;
+  background-color: transparent;
+  color: var(--agri-muted);
+  cursor: pointer;
+}
+
+.password-toggle:hover {
+  color: var(--agri-forest);
+}
+
+.password-toggle:focus-visible {
+  outline: 2px solid var(--agri-leaf);
+  outline-offset: -2px;
+}
+
+.password-icon {
+  width: 1.15rem;
+  height: 1.15rem;
+  pointer-events: none;
+}
+
+.password-icon[hidden] {
+  display: none;
+}
+
 /* ===== Buttons ===== */
 
 .btn-primary {
@@ -716,12 +762,268 @@ a:hover {
   background-color: var(--agri-canvas);
 }
 
+/* ===== Motion System ===== */
+
+:root {
+  --agri-motion-fast: 150ms;
+  --agri-motion-base: 200ms;
+  --agri-motion-ease: cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+
+@keyframes agri-page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes agri-fade-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes agri-alert-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes agri-dropdown-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Page enter: one short reveal per normal PHP page load. */
+#main-content,
+.app-auth-page main {
+  animation: agri-page-enter var(--agri-motion-base) var(--agri-motion-ease);
+}
+
+/* ===== Navigation Motion ===== */
+
+.app-nav-link {
+  transition:
+    background-color 180ms var(--agri-motion-ease),
+    color 180ms var(--agri-motion-ease),
+    box-shadow 180ms var(--agri-motion-ease);
+}
+
+.app-nav-link:focus-visible {
+  outline: 2px solid #9BD3B0;
+  outline-offset: 2px;
+}
+
+#app-sidebar-offcanvas {
+  transition: transform var(--agri-motion-base) var(--agri-motion-ease);
+}
+
+/* Bootstrap dropdowns: opening animation everywhere; smooth closing where
+   discrete display transitions are supported. */
+.dropdown-menu {
+  opacity: 0;
+  transform: translateY(-4px);
+  transition:
+    opacity var(--agri-motion-fast) var(--agri-motion-ease),
+    transform var(--agri-motion-fast) var(--agri-motion-ease),
+    display var(--agri-motion-fast);
+  transition-behavior: allow-discrete;
+}
+
+.dropdown-menu.show {
+  opacity: 1;
+  transform: translateY(0);
+  animation: agri-dropdown-in var(--agri-motion-fast) var(--agri-motion-ease);
+}
+
+@starting-style {
+  .dropdown-menu.show {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+/* ===== Controls, Cards and Tables ===== */
+
+a {
+  transition:
+    color var(--agri-motion-fast) ease,
+    opacity var(--agri-motion-fast) ease;
+}
+
+a:focus-visible {
+  outline: 2px solid var(--agri-leaf);
+  outline-offset: 2px;
+}
+
+.btn {
+  transition:
+    color var(--agri-motion-fast) ease,
+    background-color var(--agri-motion-fast) ease,
+    border-color var(--agri-motion-fast) ease,
+    box-shadow var(--agri-motion-fast) ease,
+    transform var(--agri-motion-fast) var(--agri-motion-ease);
+}
+
+@media (hover: hover) {
+  .btn:not(:disabled):not(.disabled):hover {
+    transform: translateY(-1px);
+  }
+
+  .kpi-grid .card:hover,
+  .card.text-center:hover,
+  .summary-item:hover,
+  .card.h-100:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0.5rem 1rem rgba(23, 77, 53, 0.08);
+  }
+}
+
+.btn:not(:disabled):not(.disabled):active {
+  transform: translateY(0);
+}
+
+.card,
+.card.text-center,
+.kpi-card,
+.summary-item,
+.card.h-100 {
+  transition:
+    transform var(--agri-motion-base) var(--agri-motion-ease),
+    box-shadow var(--agri-motion-base) var(--agri-motion-ease),
+    border-color var(--agri-motion-fast) ease;
+}
+
+.kpi-value,
+.summary-value {
+  transition: color var(--agri-motion-fast) ease;
+}
+
+.table > :not(caption) > * > * {
+  transition:
+    background-color var(--agri-motion-fast) ease,
+    color var(--agri-motion-fast) ease;
+}
+
+/* ===== Forms and Validation ===== */
+
+.form-control,
+.form-select {
+  transition:
+    border-color var(--agri-motion-fast) ease,
+    box-shadow var(--agri-motion-fast) ease,
+    background-color var(--agri-motion-fast) ease;
+}
+
+.field-error,
+.invalid-feedback,
+.notice {
+  animation: agri-fade-in var(--agri-motion-fast) ease;
+}
+
+.password-toggle {
+  transition:
+    color var(--agri-motion-fast) ease,
+    background-color var(--agri-motion-fast) ease,
+    transform var(--agri-motion-fast) var(--agri-motion-ease);
+}
+
+.password-toggle:active {
+  transform: scale(0.94);
+}
+
+.password-icon {
+  transition: opacity var(--agri-motion-fast) ease;
+}
+
+/* ===== Modals, Drawers and Alerts ===== */
+
+.modal.fade .modal-dialog {
+  transform: translateY(-8px) scale(0.99);
+  transition: transform 180ms var(--agri-motion-ease);
+}
+
+.modal.show .modal-dialog {
+  transform: none;
+}
+
+.modal-backdrop {
+  transition: opacity 180ms ease;
+}
+
+.alert.fade {
+  transition:
+    opacity var(--agri-motion-fast) ease,
+    transform var(--agri-motion-fast) ease;
+}
+
+.alert.fade:not(.show) {
+  transform: translateY(-4px);
+}
+
+.alert.show {
+  animation: agri-alert-in 180ms var(--agri-motion-ease);
+}
+
 /* ===== Responsive Adjustments ===== */
 
 @media (max-width: 575.98px) {
   .btn-sm {
     padding: 0.25rem 0.5rem;
     font-size: 0.8125rem;
+  }
+}
+
+/* ===== Reduced Motion ===== */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  #main-content,
+  .app-auth-page main,
+  .alert.show,
+  .dropdown-menu.show {
+    animation: none !important;
+  }
+
+  .btn:not(:disabled):not(.disabled):hover,
+  .btn:not(:disabled):not(.disabled):active,
+  .kpi-grid .card:hover,
+  .card.text-center:hover,
+  .summary-item:hover,
+  .card.h-100:hover,
+  .password-toggle:active,
+  .modal.fade .modal-dialog {
+    transform: none !important;
   }
 }
 

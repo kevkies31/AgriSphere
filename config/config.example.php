@@ -19,6 +19,14 @@ return [
         'timezone'     => 'Asia/Manila',
         'debug'        => false,
         'session_name' => 'agrisphere_session',
+
+        // Local forgot-password flow. No email is sent. When this is true,
+        // the generated reset URL is displayed on the request page for
+        // development and testing. Set it to true only on a local machine
+        // and keep it false for any shared or production deployment so
+        // reset tokens are never shown.
+        'password_reset_display_link' => false,
+        'password_reset_ttl_minutes'  => 30,
     ],
 
     'db' => [

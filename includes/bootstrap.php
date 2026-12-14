@@ -6,7 +6,7 @@
  * Include this first on every page under public/.
  * It loads configuration, helpers and starts a hardened session.
  */
-
+                                
 declare(strict_types=1);
 
 require_once __DIR__ . '/../config/database.php';

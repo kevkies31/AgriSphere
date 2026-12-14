@@ -40,16 +40,16 @@ INSERT INTO roles (id, name, description) VALUES
 -- Users
 -- Bcrypt cost 12 digests generated with password_hash().
 -- ---------------------------------------------------------------------
-INSERT INTO users (id, username, password_hash, full_name, role_id) VALUES
-(1, 'admin',        '$2y$12$YK.Oa/Cm9W.2fPLNQakelevRyuANlKMH1IVYlLDKd2PjccOmjEtla', 'Ana Villanueva',   1),
-(2, 'sales1',       '$2y$12$iPHmFOiJ1X43EUoYgd.Vcekst0EnVZIWFcTJiCVnNfcsSizhF8E86', 'Marco Salazar',    2),
-(3, 'warehouse1',   '$2y$12$lQJEnfs5v40b40/bixxclexiL83gTefkUOft3jyafybXwstcVXYqS', 'Rosa Magbanua',    3),
-(4, 'procurement1', '$2y$12$kHesNYP.W92TBmaJyujcEeBNgXhkvrneoLALOwpQc1T0ygghLa9Oq', 'Nilo Bacalso',     4),
-(5, 'hr1',          '$2y$12$qZ7x7rDUCXu68GrFe0LK1OOx5y6Hm1o.NefVZ129mg4/X4gzLUTk2', 'Grace Mendoza',    5),
-(6, 'asset1',       '$2y$12$IOP40UOwkKSzS1d0D3Dwl.nqvKIn7Y/Rkfk8xgpgufReuoQMaTzfC', 'Ernesto Padilla',  6),
-(7, 'service1',     '$2y$12$XlG1oGpryeDGtVwqiZFar.vDOT.mM36ra4sRj0uBSWr4KPeiHMnha', 'Liza Cordero',     7),
-(8, 'quality1',     '$2y$12$MbNPeTWuZ4Nvlfej6bNCKOfnVGBF7qE42Q1qqLXZnZ7mDPTAZS1ju', 'Ferdinand Ochoa',  8),
-(9, 'manager1',     '$2y$12$0gSBRLJLG1mHmiMK7WGvhes0rQ8CA9PkECPsgtl16chLUtxBMS4Uu', 'Teresita Gomez',   9);
+INSERT INTO users (id, username, password_hash, full_name, email, role_id) VALUES
+(1, 'admin',        '$2y$12$YK.Oa/Cm9W.2fPLNQakelevRyuANlKMH1IVYlLDKd2PjccOmjEtla', 'Ana Villanueva',  'admin@agrisphere.local',        1),
+(2, 'sales1',       '$2y$12$iPHmFOiJ1X43EUoYgd.Vcekst0EnVZIWFcTJiCVnNfcsSizhF8E86', 'Marco Salazar',   'sales1@agrisphere.local',       2),
+(3, 'warehouse1',   '$2y$12$lQJEnfs5v40b40/bixxclexiL83gTefkUOft3jyafybXwstcVXYqS', 'Rosa Magbanua',   'warehouse1@agrisphere.local',   3),
+(4, 'procurement1', '$2y$12$kHesNYP.W92TBmaJyujcEeBNgXhkvrneoLALOwpQc1T0ygghLa9Oq', 'Nilo Bacalso',    'procurement1@agrisphere.local', 4),
+(5, 'hr1',          '$2y$12$qZ7x7rDUCXu68GrFe0LK1OOx5y6Hm1o.NefVZ129mg4/X4gzLUTk2', 'Grace Mendoza',   'hr1@agrisphere.local',          5),
+(6, 'asset1',       '$2y$12$IOP40UOwkKSzS1d0D3Dwl.nqvKIn7Y/Rkfk8xgpgufReuoQMaTzfC', 'Ernesto Padilla', 'asset1@agrisphere.local',       6),
+(7, 'service1',     '$2y$12$XlG1oGpryeDGtVwqiZFar.vDOT.mM36ra4sRj0uBSWr4KPeiHMnha', 'Liza Cordero',    'service1@agrisphere.local',     7),
+(8, 'quality1',     '$2y$12$MbNPeTWuZ4Nvlfej6bNCKOfnVGBF7qE42Q1qqLXZnZ7mDPTAZS1ju', 'Ferdinand Ochoa', 'quality1@agrisphere.local',     8),
+(9, 'manager1',     '$2y$12$0gSBRLJLG1mHmiMK7WGvhes0rQ8CA9PkECPsgtl16chLUtxBMS4Uu', 'Teresita Gomez',  'manager1@agrisphere.local',     9);
 
 -- ---------------------------------------------------------------------
 -- Categories
